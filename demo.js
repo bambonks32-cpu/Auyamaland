@@ -6,7 +6,7 @@ window.AUY_DEMO = {
     next_opening: "2026-11-10T19:00:00-04:00", next_opening_text: "7:00pm", closes_text: "3:00am",
     mod_version: "1.0.0", build: "3fa9c21b77d0", download: "", discord: "",
     subheaders: [
-      "Catorce noches. Después, nada.",
+      "El servidor anárquico definitivo.",
       "Tu sombra se queda donde la dejaste.",
       "Las mesas duermen. Despertarlas se oye lejos.",
       "Aquí no hay perlas. Para escapar, el terreno.",
