@@ -55,24 +55,24 @@ window.AUY_DEMO = {
   ladder: [
     { day: 1, size: 1700, falls: "" },
     { day: 12, size: 1530, falls: "El portal" },
-    { day: 13, size: 1150, falls: "La bóveda" },
+    { day: 13, size: 1150, falls: "El arsenal" },
     { day: 13, size: 900, falls: "El spawn" },
     { day: 14, size: 720, falls: "La isla" },
     { day: 14, size: 550, falls: "El faro" },
     { day: 14, size: 100, falls: "Todo lo demás" } ],
   nights: {
-    1: [["7:00pm", "Se abre el mundo"], ["9:00pm", "Cargamento cerca del spawn"]],
-    2: [["7:00pm", "5 estanterías por mesa"]],
-    3: [["9:00pm", "Cargamento"]],
-    4: [["9:00pm", "La bóveda se llena"]],
+    1: [["7:00pm", "Se abre el mundo"], ["9:00pm", "Airdrop cerca del spawn"]],
+    2: [["7:00pm", "5 librerías por mesa"]],
+    3: [["9:00pm", "Airdrop"]],
+    4: [["9:00pm", "El arsenal se llena"]],
     5: [],
-    6: [["7:00pm", "Se abre el Nether"], ["7:00pm", "15 estanterías por mesa"]],
+    6: [["7:00pm", "Se abre el Nether"], ["7:00pm", "15 librerías por mesa"]],
     7: [],
-    8: [["9:00pm", "La bóveda se llena"]],
+    8: [["9:00pm", "El arsenal se llena"]],
     9: [["7:00pm", "El Nether se mueve"]],
-    10: [["10:00pm", "Cargamento"]],
+    10: [["10:00pm", "Airdrop"]],
     11: [["7:00pm", "Se publica el centro del colapso"]],
-    12: [["7:00pm", "El borde avanza a 1530"], ["7:00pm", "Se cierra el Nether"], ["10:00pm", "La bóveda se llena por última vez"]],
+    12: [["7:00pm", "El borde avanza a 1530"], ["7:00pm", "Se cierra el Nether"], ["10:00pm", "El arsenal se llena por última vez"]],
     13: [["8:00pm", "El borde avanza a 1150"], ["11:00pm", "El borde avanza a 900"]],
     14: [["8:00pm", "El borde avanza a 720"], ["10:00pm", "La última noche"]]
   },
@@ -101,15 +101,15 @@ window.AUY_DEMO = {
       { headline: "El último en pie", text: "El borde se cierra a 100 hacia las 10:46pm y casi a nada hacia las 11:01pm.\nGana quien quede vivo. Si los últimos caen en el mismo instante, ganan juntos." } ] },
     { name: "Encantar", entries: [
       { headline: "Tres mesas", text: "En el mundo hay tres mesas de encantamiento. No se fabrican, no se rompen, no se mueven." },
-      { headline: "Cuarzo-lapislázuli", text: "Las mesas solo aceptan cuarzo-lapislázuli: un cuarzo del Nether y un lapislázuli. Tres por encantamiento." },
+      { headline: "Amalgama mágica", text: "Las mesas solo aceptan amalgama mágica: un cuarzo del Nether y un lapislázuli. Tres por encantamiento." },
       { headline: "Las mesas duermen", text: "Una mesa se despierta antes de usarla, y despertarla se oye y se ve de lejos.\nMientras encantas quedas ciego. Un golpe lo cancela y te devuelve todo." } ] },
     { name: "Objetos", entries: [
       { headline: "Reliquias", text: "Solo funcionan en la mano secundaria: quien lleva una renuncia a su escudo.\nCada una se nota a la vista. Sus dueños quedan escritos en el tablero." },
       { headline: "Malditos", text: "Nombre rojo, irrompibles, imposibles de encantar o forjar. Cada hallazgo se anuncia." },
       { headline: "El cristal", text: "Un Cristal de experiencia guarda puntos. Si lo dejas en cualquier contenedor, se rompe y los suelta." } ] },
     { name: "Eventos", entries: [
-      { headline: "Cargamentos", text: "Caen del cielo en coordenadas anunciadas, dejan un cráter y llegan con monstruos alrededor." },
-      { headline: "La bóveda", text: "Se llena los días 4, 8 y 12. Se anuncia diez minutos antes, con coordenadas." } ] }
+      { headline: "Airdrops", text: "Caen del cielo en coordenadas anunciadas, dejan un cráter y llegan con monstruos alrededor." },
+      { headline: "El arsenal", text: "Se llena los días 4, 8 y 12. Se anuncia diez minutos antes, con coordenadas." } ] }
   ] },
 
   enchantments: { enchantments: [
@@ -133,7 +133,7 @@ window.AUY_DEMO = {
       levels: [{ level: 1, source: "found" }, { level: 2, source: "found" }] },
     { id: "auyamaland:sugar_rush", name: "Subidón de azúcar", description: "Cada muerte que causas te da velocidad y salto durante 3 segundos.", items: ["sword", "axe"],
       levels: [{ level: 1, source: "table" }] },
-    { id: "auyamaland:veinmining", name: "Minería de vetas", description: "Al picar un mineral, cae la veta entera, hasta 16 bloques. No sirve con lapislázuli ni cuarzo.", items: ["pickaxe"],
+    { id: "auyamaland:veinmining", name: "Excavación", description: "Al picar un mineral, cae la veta entera, hasta 16 bloques. No sirve con lapislázuli ni cuarzo.", items: ["pickaxe"],
       levels: [{ level: 1, source: "found" }] },
     { id: "auyamaland:smelting", name: "Fundición", description: "Lo que rompes cae como si hubiera pasado por un horno, con su experiencia.", items: ["pickaxe", "shovel", "axe"],
       levels: [{ level: 1, source: "table" }] }
@@ -159,7 +159,7 @@ window.AUY_DEMO = {
   },
 
   feed: [
-    { id: 'p1', author: 'papopei', anonymous: false, body: 'Encontramos el cargamento antes que nadie. Bueno, casi.', images: [], created_at: '2026-11-10T02:31:00Z', edited_at: null, likes: 14, comments: 2, mine: false, liked: false },
+    { id: 'p1', author: 'papopei', anonymous: false, body: 'Encontramos el airdrop antes que nadie. Bueno, casi.', images: [], created_at: '2026-11-10T02:31:00Z', edited_at: null, likes: 14, comments: 2, mine: false, liked: false },
     { id: 'p2', author: null, anonymous: true, body: 'Alguien dejó su sombra en medio del río. Ya no está.', images: [], created_at: '2026-11-10T06:59:00Z', edited_at: null, likes: 31, comments: 1, mine: false, liked: true },
     { id: 'p3', author: 'Kalimba', anonymous: false, body: 'La mesa del faro despertó tres veces seguidas. Pura carnada.', images: [], created_at: '2026-11-09T03:02:00Z', edited_at: null, likes: 8, comments: 0, mine: false, liked: false }
   ],

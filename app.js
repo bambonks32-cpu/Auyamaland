@@ -49,7 +49,7 @@
     else if (s.open && !stale()) { st.classList.add('ok'); st.textContent = 'Abierto · ' + (s.players_online || 0) + ' jugando'; }
     else if (s.open) { st.classList.add('bad'); st.textContent = 'Sin respuesta'; } else st.textContent = 'Cerrado';
     const e = s && !s.after_season ? nextEvent() : null;
-    if (!e) { $('#next').textContent = s && s.after_season ? 'La temporada terminó.' : ''; $('#nextsub').textContent = ''; $('#chips').innerHTML = ''; return; }
+    if (!e) { $('#next').textContent = s && s.after_season ? 'La temporada ha terminado.' : ''; $('#nextsub').textContent = ''; $('#chips').innerHTML = ''; return; }
     $('#next').innerHTML = esc(e.name) + ' <span class="in">' + until(e.when) + '</span>';
     let sub = e.desc || '';
     let chips = [];

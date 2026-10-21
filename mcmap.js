@@ -82,12 +82,12 @@ window.MCMap = (function () {
     const marks = [];
     const put = (n, bx, bz, title, lines, col) => { const [px, py] = sp(bx, bz); if (px < -4 || py < -4 || px > W + 4 || py > H + 4) return; icon(x, n, px, py); marks.push({ x: px, y: py, title, lines, col }); };
     const mesas = T.mesas || {}, tm = T.time || (v => v), dirs = T.dirs || {}, biome = T.biome || (b => b);
-    if (show.tables !== false) (L.tables || []).forEach(t => { const br = (L.braziers || []).filter(b => b.table === t.id).map(b => 'Brasero entregado el día ' + b.day);
+    if (show.tables !== false) (L.tables || []).forEach(t => { const br = (L.braziers || []).filter(b => b.table === t.id).map(b => 'Fogón entregado el día ' + b.day);
       put('table', t.x, t.z, mesas[t.id] || 'Una mesa', [t.x + ', ' + t.z, 'Mesa de encantamiento'].concat(br), '#cf7711'); });
     if (show.spawn !== false && L.spawn) put('spawn', L.spawn.x, L.spawn.z, 'Spawn', [L.spawn.x + ', ' + L.spawn.z], '#f0770a');
-    if (show.vault !== false && L.vault) put('vault', L.vault.x, L.vault.z, 'La bóveda', [L.vault.x + ', ' + L.vault.z, 'Se llena los días 4, 8 y 12'], '#ec952c');
+    if (show.vault !== false && L.vault) put('vault', L.vault.x, L.vault.z, 'El arsenal', [L.vault.x + ', ' + L.vault.z, 'Se llena los días 4, 8 y 12'], '#ec952c');
     if (show.portal !== false && L.portal) put('portal', L.portal.x, L.portal.z, 'El portal', [L.portal.x + ', ' + L.portal.z, L.portal.open ? 'Abierto' : 'Cerrado'], '#8c27e0');
-    if (show.drops !== false) (L.airdrops || []).forEach(d => put('drop', d.x, d.z, 'Cargamento', [d.x + ', ' + d.z, d.landed ? 'Ya cayó' : 'Cae a las ' + tm(d.lands)], '#b30713'));
+    if (show.drops !== false) (L.airdrops || []).forEach(d => put('drop', d.x, d.z, 'Airdrop', [d.x + ', ' + d.z, d.landed ? 'Ya cayó' : 'Cae a las ' + tm(d.lands)], '#b30713'));
     if (show.border !== false && L.collapse) put('collapse', L.collapse.x, L.collapse.z, 'El colapso', [L.collapse.x + ', ' + L.collapse.z, 'Hacia aquí se derrumba el mundo'], '#ca0808');
     if (show.wedges !== false) wedges.forEach(w => { const a = DIRS[w.direction] * Math.PI / 180, r = (w.distance === 'near' ? 150 : w.distance === 'far' ? 900 : 500);
       const [px, py] = sp(w.from.x + Math.cos(a) * r, w.from.z + Math.sin(a) * r);
