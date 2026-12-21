@@ -28,6 +28,7 @@
       var(--bg);
     color: var(--text); font: 16px/1.55 Inter, system-ui, sans-serif;
     display: grid; place-items: center; padding: 32px 16px; min-height: 100vh;
+    min-height: 100svh; /* a phone's visible height, so the card is centred in what shows, not under the toolbar */
   }
   main { width: 100%; max-width: 520px; text-align: center; }
   .logo { width: 100%; max-width: 460px; height: auto; image-rendering: auto; filter: drop-shadow(0 8px 24px rgba(0,0,0,.6)); }
@@ -59,6 +60,11 @@
     background: rgba(180, 81, 61, .12); border: 1px solid rgba(180, 81, 61, .45); color: #e9b3a7; font-size: 14.5px;
   }
   .small { font-size: 13px; color: #7d6d62; margin-top: 18px; }
+  /* small phones: less frame around the card, more room for its text */
+  @media (max-width: 420px) {
+    body { padding: 24px 12px; }
+    .card { margin-top: 20px; padding: 22px 18px; }
+  }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 </head>
