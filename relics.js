@@ -1,7 +1,8 @@
 /* Auyamaland: the relic board (docs/website-contract.md, board), as ten cards on an altar. Phones first: a rail of tall
    cards to swipe through; the one in the middle stands on the altar, awake. A found relic's card shows its face (the
    relic in its own light, a ring of enchanting glyphs turning behind it); every undiscovered slot shows the same sealed
-   back (a relic's dark silhouette, the game's hollow relic, with red light leaking round it), so nothing tells which relic it holds or that any slot is different. Under the cards a hotbar of the ten slots;
+   back (the black silhouette of a relic not found yet, dealt at random, never the slot's own, red light leaking round
+   it), so nothing tells which relic it holds or that any slot is different. Under the cards a hotbar of the ten slots;
    under the altar the middle card's reading (who has it, what it does, every hand it passed through) and the latest
    hand-overs across the board. app.js calls Relics.render(board, { relDay, t12 }) whenever the board document changes,
    or Relics.render(null) while it has never been published. */
@@ -21,6 +22,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   /* the same numbers every time for one slot, so a re-render never reshuffles the motes */
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const SEED = 1 + Math.floor(Math.random() * 2147483000);
 
   /* ---------- rings of the enchanting table's glyphs, white on clear, used as masks (4 screen pixels a texel) ---------- */
   let glyphs = null;
@@ -97,6 +99,16 @@
     const n = Math.max(SLOTS, ...Object.keys(by).map(Number));
     slots = [];
     for (let k = 1; k <= n; k++) { const s = by[k]; slots.push(s && s.discovered && s.relic ? s : { slot: k, discovered: false }); }
+    /* every sealed card shows the silhouette of a relic nobody has found yet, dealt at random once a visit (never the slot's
+       own: the board doesn't say it), a shape repeated where there are more sealed cards than relics left; a found card's
+       back shows its own */
+    const ids = Object.keys(U.RELIC), gone = new Set(slots.filter(s => s.discovered).map(s => s.relic)), deal = rnd(SEED + gone.size * 31);
+    const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(deal() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    let left = ids.filter(id => !gone.has(id)); if (!left.length) left = ids.slice();
+    const sealed = slots.filter(s => !s.discovered), shapes = mix(left.slice());
+    while (shapes.length < sealed.length) shapes.push(left[Math.floor(deal() * left.length)]);
+    mix(shapes.slice(0, sealed.length)).forEach((id, k) => { sealed[k].shape = id; });
+    slots.forEach(s => { if (s.discovered) s.shape = s.relic; });
 
     const keep = act >= 0 && cards[act] ? cards[act].s.slot : null;
     const next = slots.map(s => s.discovered ? [s.relic, holderOf(s), (s.custody || []).length].join('|') : '');
@@ -133,11 +145,13 @@
     return out + '</span>';
   }
 
-  /* every undiscovered slot gets exactly this back: a relic's dark silhouette (the game's hollow relic) sealed in a circle and
-     a diamond, red light leaking round it, smoke and ash, the same words */
+  /* every undiscovered slot gets exactly this back: a relic's black silhouette sealed in a circle and a
+     diamond, red light leaking round it, smoke and ash, the same words */
   const SIGIL = '<svg class="rq-sigil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="22"/><path d="M50 15 85 50 50 85 15 50Z"/>' +
     '</svg>';
-  const SHAPE = '<img class="rq-shape" src="textures/item/hollow_relic.png" alt="" width="16" height="16" decoding="async">';
+  const SHAPE = '<span class="rq-shape"></span>';
+  /* the silhouette, the black shape of the relic's own texture */
+  function shape(el, id) { const def = U.RELIC[id]; if (!el || !def) return; const im = U.animTex(def.a, id); im.setAttribute('aria-hidden', 'true'); el.appendChild(im); }
   function back(s) {
     return '<span class="rq-face rq-back" aria-hidden="true"><span class="rq-num">' + num(s.slot) + '</span>' +
       '<span class="rq-seal"><span class="rq-ring"></span><span class="rq-leak"></span>' + SIGIL + SHAPE + '</span>' +
@@ -150,6 +164,7 @@
     b.type = 'button'; li.style.setProperty('--k', Math.min(k, 6)); li.style.setProperty('--rz', ((i % 2 ? 1 : -1) * (3 + (i * 7) % 5)) + 'deg');
     b.style.setProperty('--o', Math.max(0, o)); b.style.setProperty('--ph', '-' + ((s.slot * 1.37) % 7).toFixed(2) + 's');
     b.innerHTML = back(s);
+    shape(b.querySelector('.rq-shape'), s.shape);
     const c = { li, b, s, im: null, def: null };
     if (s.discovered) {
       const def = defOf(s.relic), who = holderOf(s); c.def = def;
@@ -177,7 +192,7 @@
     const b = h('button', 'rq-sock' + (s.discovered ? ' is-found' : '')); b.type = 'button';
     b.setAttribute('aria-label', 'Reliquia ' + num(s.slot) + (s.discovered ? ': ' + s.name : ': sin descubrir'));
     if (s.discovered) { const def = defOf(s.relic), im = U.animTex(def.a, s.relic); im.setAttribute('aria-hidden', 'true'); b.style.setProperty('--c', def.g); b.appendChild(im); }
-    else b.insertAdjacentHTML('beforeend', SHAPE);
+    else { b.insertAdjacentHTML('beforeend', SHAPE); shape(b.lastChild, s.shape); }
     b.addEventListener('click', () => go(i));
     return b;
   }
