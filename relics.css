@@ -202,7 +202,7 @@
   animation: rq-fall calc(var(--d) * 1.8) linear var(--dl) infinite;
 }
 
-/* the sealed card past the relics left (X while sealed): a shape of no relic (a tall crystal shard cracked through, two splinters off it), nine
+/* the sealed card past the relics left (X while sealed): a shape of no relic (a horned demon's mask, slanted eyes cut through, fangs bared), nine
    question marks for a name, darker and stronger than the rest, its own red light and rays, embers rising, the shape shuddering now and then, a red aura breathing round it in the middle */
 .rq-card.is-void .rq-back {
   --rim: color-mix(in oklab, var(--blood) 60%, var(--edge));
@@ -218,7 +218,7 @@
 .is-void .rq-sigil * { stroke: color-mix(in oklab, var(--blood) 50%, transparent); }
 .is-void .rq-seal .rq-ring { --c: var(--blood); opacity: .5; animation-duration: 36s; }
 .is-void .rq-leak { width: 64%; height: 64%; background: radial-gradient(closest-side, color-mix(in oklab, var(--blood) 70%, transparent), transparent); animation-duration: 2.6s; }
-.is-void .rq-shape { width: 30%; animation: rq-quake 5s linear var(--ph, 0s) infinite; }
+.is-void .rq-shape { animation: rq-quake 5s linear var(--ph, 0s) infinite; }
 .is-void .rq-shape canvas {
   --rim-c: var(--blood); opacity: 1;
   filter: brightness(0) drop-shadow(1px 0 0 var(--rim-c)) drop-shadow(-1px 0 0 var(--rim-c)) drop-shadow(0 1px 0 var(--rim-c)) drop-shadow(0 -1px 0 var(--rim-c)) drop-shadow(0 0 9px color-mix(in oklab, var(--blood) 75%, transparent));
@@ -282,7 +282,6 @@
 .rq-sock canvas { width: min(32px, 94%); height: auto; aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 0 4px color-mix(in oklab, var(--c) 50%, transparent)); }
 .rq-sock .rq-shape { position: static; width: min(24px, 78%); translate: none; animation: none; }
 .rq-sock .rq-shape canvas { width: 100%; height: 100%; opacity: .85; filter: brightness(0) drop-shadow(1px 0 0 var(--rim-c)) drop-shadow(-1px 0 0 var(--rim-c)) drop-shadow(0 1px 0 var(--rim-c)) drop-shadow(0 -1px 0 var(--rim-c)); }
-.rq-sock.is-void .rq-shape { width: min(26px, 84%); }
 .rq-sock.is-void .rq-shape canvas { opacity: 1; filter: brightness(0) drop-shadow(1px 0 0 var(--blood)) drop-shadow(-1px 0 0 var(--blood)) drop-shadow(0 1px 0 var(--blood)) drop-shadow(0 -1px 0 var(--blood)) drop-shadow(0 0 4px color-mix(in oklab, var(--blood) 60%, transparent)); }
 .rq-sock::after { content: ""; position: absolute; inset: -3px; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 2px var(--gold); opacity: 0; scale: .8; transition: opacity var(--t-fast) var(--ease-out), scale var(--t) var(--ease-spring); }
 .rq-sock.is-on::after { opacity: 1; scale: 1; }
