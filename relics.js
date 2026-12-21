@@ -1,224 +1,284 @@
-/* Auyamaland: the relic board (docs/website-contract.md, board). Ten niches in a row of arches. A relic lights its niche
-   once someone has equipped it; every undiscovered slot stays dark and looks exactly like the others, so nothing tells
-   which relic it holds or that any slot is different. A tap opens the relic: who holds it and every hand it passed through.
-   app.js calls Relics.render(board, { relDay, t12 }) whenever the board document changes, or Relics.render(null) while
-   it has never been published. */
+/* Auyamaland: the relic board (docs/website-contract.md, board), as ten cards on an altar. Phones first: a rail of tall
+   cards to swipe through; the one in the middle stands on the altar, awake. A found relic's card shows its face (the
+   relic in its own light, a ring of enchanting glyphs turning behind it); every undiscovered slot shows the same sealed
+   back, so nothing tells which relic it holds or that any slot is different. Under the cards a hotbar of the ten slots;
+   under the altar the middle card's reading (who has it, what it does, every hand it passed through) and the latest
+   hand-overs across the board. app.js calls Relics.render(board, { relDay, t12 }) whenever the board document changes,
+   or Relics.render(null) while it has never been published. */
 (function () {
-  const U = window.UI, T = window.TXT || {}, h = U.h, esc = U.esc;
+  const U = window.UI, T = window.TXT || {}, h = U.h, esc = U.esc, ROMAN = U.ROMAN || [];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const SLOTS = 10, FEED = 8;
 
-  let root, caseEl, feedEl, movesEl, emptyEl, countEl, hintEl, dlg, panel, stage, info, navPrev, navNext;
-  let opts = {}, board = null, slots = [], sigs = null, lit = false, settled = false, openSlot = null, returnTo = null, busy = false;
+  let root, stage, rail, dock, cap, belowEl, movesEl, emptyEl, countEl, hintEl, prevB, nextB;
+  let opts = {}, board = null, slots = [], cards = [], sigs = null, act = -1, centers = [], step = 1, raf = 0, dealt = false, settled = false;
 
   const defOf = rid => U.RELIC[rid] || { a: ['item/' + rid], b: [], g: '#f0b03c' };
   const holderOf = s => (s.holder && s.holder.name) || ((s.custody || []).slice(-1)[0] || {}).name || '';
   const found = () => slots.filter(s => s.discovered);
+  const num = k => ROMAN[k - 1] || String(k);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   /* the same numbers every time for one slot, so a re-render never reshuffles the motes */
   const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  /* ---------- rings of the enchanting table's glyphs, white on clear, used as masks (4 screen pixels a texel) ---------- */
+  let glyphs = null;
+  const glyphsReady = () => glyphs || (glyphs = Promise.all('abcdefghijklmnopqrstuvwxyz'.split('').map(g => U.loadImg('minecraft/particle/sga_' + g))));
+  function ring(n, seed, wide) {
+    return glyphsReady().then(ims => {
+      const S = 512, P = 4, m = S / 2, c = document.createElement('canvas'); c.width = c.height = S;
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#fff';
+      const snap = v => Math.round(v / P) * P;
+      const circle = (r, gap) => { const k = Math.ceil(2 * Math.PI * r / P); for (let i = 0; i < k; i++) { if (gap && i % gap > gap / 2) continue;
+        const a = i / k * 2 * Math.PI; x.fillRect(snap(m + r * Math.cos(a)) - P / 2, snap(m + r * Math.sin(a)) - P / 2, P, P); } };
+      const R = wide ? 200 : 196, r = rnd(seed);
+      circle(R + 30); circle(R - 30);
+      if (wide) { circle(R + 46, 6); circle(R - 50, 4); }
+      for (let i = 0; i < n; i++) { const im = ims[Math.floor(r() * 26)]; if (!im) continue; const a = i / n * 2 * Math.PI - Math.PI / 2;
+        x.drawImage(im, snap(m + R * Math.cos(a)) - 16, snap(m + R * Math.sin(a)) - 16, 32, 32); }
+      if (wide) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, px = snap(m + (R + 46) * Math.cos(a)), py = snap(m + (R + 46) * Math.sin(a));
+        x.fillRect(px - P * 2, py - P / 2, P * 4, P); x.fillRect(px - P / 2, py - P * 2, P, P * 4); }
+      return 'url("' + c.toDataURL('image/png') + '")';
+    }).catch(() => '');
+  }
 
   function setup() {
     if (root) return;
     root = document.getElementById('relics'); countEl = document.getElementById('relic-count'); hintEl = document.getElementById('relic-hint');
     root.classList.add('rq');
     root.innerHTML = '<p class="rq-empty" hidden>El tablero todavía no se ha publicado.</p>' +
-      '<ol class="rq-case" aria-label="Las diez reliquias"></ol>' +
-      '<div class="rq-feed"><h3>Últimos movimientos</h3><ol class="rq-moves"></ol></div>';
-    emptyEl = root.querySelector('.rq-empty'); caseEl = root.querySelector('.rq-case'); feedEl = root.querySelector('.rq-feed'); movesEl = root.querySelector('.rq-moves');
+      '<div class="rq-stage" data-theme="dark"><span class="rq-halo" aria-hidden="true"></span>' + motes(7, 16, 'rq-embers') +
+      '<ol class="rq-rail" aria-label="Las diez reliquias"></ol>' +
+      '<button class="rq-nav rq-prev" type="button" aria-label="Reliquia anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>' +
+      '<button class="rq-nav rq-next" type="button" aria-label="Reliquia siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>' +
+      '<div class="rq-dock" role="group" aria-label="Ir a una reliquia"></div></div>' +
+      '<div class="rq-below"><div class="rq-cap" aria-live="polite"></div><div class="rq-feed"><h3>Últimos movimientos</h3><ol class="rq-moves"></ol></div></div>';
+    emptyEl = root.querySelector('.rq-empty'); stage = root.querySelector('.rq-stage'); rail = root.querySelector('.rq-rail'); dock = root.querySelector('.rq-dock');
+    cap = root.querySelector('.rq-cap'); belowEl = root.querySelector('.rq-below'); movesEl = root.querySelector('.rq-moves');
+    prevB = root.querySelector('.rq-prev'); nextB = root.querySelector('.rq-next');
     if (countEl) countEl.setAttribute('aria-live', 'polite');
-    /* the lights come on once, the first time the case is seen; loops pause while it is off screen */
+    ring(14, 3).then(u => { if (u) root.style.setProperty('--rq-ring', u); });
+    ring(30, 11, true).then(u => { if (u) root.style.setProperty('--rq-halo', u); });
+
+    rail.addEventListener('scroll', sched, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(() => { const k = act; measure(); if (k >= 0) go(k, true); sched(); }).observe(rail);
+    prevB.addEventListener('click', () => go(act - 1)); nextB.addEventListener('click', () => go(act + 1));
+    rail.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+      const k = Math.max(0, Math.min(cards.length - 1, act + (e.key === 'ArrowLeft' ? -1 : 1))); go(k); cards[k].b.focus({ preventScroll: true }); });
+    rail.addEventListener('focusin', e => { const c = cards.findIndex(x => x.b === e.target); if (c >= 0 && c !== act) go(c); });
+    grab();
+
+    /* dealt the first time the altar is seen; every loop pauses while it is off screen */
     if ('IntersectionObserver' in window && !still.matches) {
       new IntersectionObserver(es => es.forEach(e => {
-        caseEl.classList.toggle('is-away', !e.isIntersecting);
-        if (e.isIntersecting && e.intersectionRatio > .15 && !lit) light();
-      }), { threshold: [0, .15, .4] }).observe(caseEl);
-    } else light(true);
-    buildDialog();
+        stage.classList.toggle('is-away', !e.isIntersecting);
+        if (e.isIntersecting && e.intersectionRatio > .2 && !dealt && cards.length) deal();
+      }), { threshold: [0, .2, .5] }).observe(stage);
+    } else { dealt = settled = true; stage.classList.add('is-dealt', 'is-lit', 'is-settled'); }
   }
 
-  /* ---------- the case ---------- */
-  function light(now) {
-    lit = true; caseEl.classList.add('is-lit');
-    if (now) return settle();
-    const n = found().length;
-    setTimeout(settle, Math.max(n * 220 + 1600, 2600));
+  /* ---------- the deal: cards rise into place, then the found ones turn over one after another ---------- */
+  async function deal() {
+    dealt = true; stage.classList.add('is-dealt');
+    await wait(650 + Math.min(cards.length, 6) * 70);
+    stage.classList.add('is-lit');
+    await wait(found().length * 170 + 1300);
+    settled = true; stage.classList.add('is-settled');
   }
-  function settle() { settled = true; caseEl.classList.add('is-settled'); }
 
+  /* ---------- render ---------- */
   function render(b, o) {
     if (o) opts = o;
     setup();
-    if (!b) { if (!board) { emptyEl.hidden = false; caseEl.hidden = feedEl.hidden = true; if (countEl) countEl.textContent = ''; } return; }
-    board = b; emptyEl.hidden = true; caseEl.hidden = feedEl.hidden = false;
+    if (!b) { if (!board) { emptyEl.hidden = false; stage.hidden = belowEl.hidden = true; if (countEl) countEl.textContent = ''; } return; }
+    board = b; emptyEl.hidden = true; stage.hidden = belowEl.hidden = false;
     const by = {}; (b.slots || []).forEach(s => { if (s && s.slot) by[s.slot] = s; });
     const n = Math.max(SLOTS, ...Object.keys(by).map(Number));
     slots = [];
     for (let k = 1; k <= n; k++) { const s = by[k]; slots.push(s && s.discovered && s.relic ? s : { slot: k, discovered: false }); }
 
+    const keep = act >= 0 && cards[act] ? cards[act].s.slot : null;
     const next = slots.map(s => s.discovered ? [s.relic, holderOf(s), (s.custody || []).length].join('|') : '');
-    caseEl.innerHTML = ''; let order = 0;
+    let start = 0;
+    if (keep) start = Math.max(0, slots.findIndex(s => s.slot === keep));
+    else { const last = latest()[0]; if (last) start = slots.indexOf(last.s); }
+
+    rail.innerHTML = ''; dock.innerHTML = ''; cards = []; act = -1; capFor = '';
+    /* turn order: the middle card first, then outward */
+    const order = slots.map((s, i) => i).filter(i => slots[i].discovered).sort((a, b) => Math.abs(a - start) - Math.abs(b - start) || a - b);
     slots.forEach((s, i) => {
-      const li = h('li', 'rq-slot');
-      li.appendChild(s.discovered ? niche(s, order++) : veiled(i));
-      caseEl.appendChild(li);
-      if (sigs && settled && s.discovered && sigs[i] !== next[i]) flare(li);
+      const c = card(s, i, order.indexOf(i), Math.abs(i - start)); cards.push(c); rail.appendChild(c.li); dock.appendChild(sock(s, i));
+      if (sigs && settled) { if (s.discovered && !sigs[i]) c.fresh = true; else if (s.discovered && sigs[i] !== next[i]) c.burst = true; }
     });
     sigs = next;
+    measure(); go(start, true); frame();
+    /* a relic found or passed on while you watch: it turns over, or flares */
+    cards.forEach(c => {
+      if (c.fresh && !still.matches) { c.b.classList.add('is-turned'); c.b.getBoundingClientRect(); requestAnimationFrame(() => requestAnimationFrame(() => { c.b.classList.remove('is-turned'); flare(c, 450); })); }
+      else if (c.burst) flare(c, 0);
+    });
 
     const f = found().length;
-    caseEl.style.setProperty('--found', (f / n).toFixed(3));
+    stage.style.setProperty('--found', (f / n).toFixed(3));
     if (countEl) { const t = f + ' de ' + n + ' descubiertas'; if (countEl.dataset.t !== t) { countEl.dataset.t = t; countEl.innerHTML = '<b>' + f + '</b> de ' + n + ' descubiertas'; } }
-    if (hintEl) hintEl.textContent = f ? ' Abre una para ver quién la ha tenido.' : '';
+    if (hintEl) hintEl.textContent = f ? ' Desliza las cartas para ver quién tiene cada una.' : '';
+    prevB.hidden = nextB.hidden = n < 2;
     renderFeed();
-    if (dlg && dlg.open) { const s = slots.find(x => x.slot === openSlot && x.discovered); if (s) fill(s, true); else close(); }
   }
 
   function motes(seed, count, cls) {
     const r = rnd(seed * 7919 + 13); let out = '<span class="' + cls + '" aria-hidden="true">';
-    for (let i = 0; i < count; i++) out += '<i style="--x:' + (18 + r() * 64).toFixed(1) + '%;--dx:' + ((r() - .5) * 24).toFixed(1) + 'px;--d:' + (5 + r() * 5).toFixed(2) + 's;--dl:-' + (r() * 10).toFixed(2) + 's"></i>';
+    for (let i = 0; i < count; i++) out += '<i style="--x:' + (8 + r() * 84).toFixed(1) + '%;--dx:' + ((r() - .5) * 28).toFixed(1) + 'px;--d:' + (5 + r() * 6).toFixed(2) + 's;--dl:-' + (r() * 11).toFixed(2) + 's;--s:' + (r() < .3 ? 3 : 2) + 'px"></i>';
     return out + '</span>';
   }
 
-  function arch(s, def, big) {
-    const a = h('span', 'rq-arch');
-    a.innerHTML = '<span class="rq-light" aria-hidden="true"><span class="rq-glow"></span><span class="rq-pool"></span>' + motes(s.slot + (big ? 50 : 0), big ? 9 : 6, 'rq-motes') + '</span>';
-    const relic = h('span', 'rq-relic'), fl = h('span', 'rq-float'), im = U.animTex(big && def.b && def.b.length ? def.b.concat(def.a) : def.a, s.relic);
-    im.setAttribute('aria-hidden', 'true'); fl.appendChild(im); relic.appendChild(fl); a.appendChild(relic);
-    return { a, im };
+  /* every undiscovered slot gets exactly this back: a sealed eye, smoke and ash, the same words */
+  const SIGIL = '<svg class="rq-sigil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="22"/><path d="M50 15 85 50 50 85 15 50Z"/>' +
+    '<path class="rq-lid" d="M27 50Q50 34 73 50Q50 66 27 50Z"/><path class="rq-seam" d="M33 50H67"/></svg>';
+  function back(s) {
+    return '<span class="rq-face rq-back" aria-hidden="true"><span class="rq-num">' + num(s.slot) + '</span>' +
+      '<span class="rq-seal"><span class="rq-ring"></span><span class="rq-leak"></span>' + SIGIL + '</span>' +
+      '<span class="rq-smoke"></span>' + motes(s.slot + 101, 5, 'rq-ash') +
+      '<span class="rq-plate"><span class="rq-name">Sin descubrir</span></span><span class="rq-shade"></span></span>';
   }
 
-  function niche(s, k) {
-    const def = defOf(s.relic), who = holderOf(s), b = h('button', 'rq-niche is-found');
-    b.type = 'button'; b.dataset.slot = s.slot; b.setAttribute('aria-haspopup', 'dialog');
-    b.setAttribute('aria-label', s.name + (who ? ', la tiene ' + who : ''));
-    b.style.setProperty('--c', def.g); b.style.setProperty('--o', k); b.style.setProperty('--ph', '-' + ((s.slot * 1.37) % 7).toFixed(2) + 's');
-    const { a, im } = arch(s, def);
-    b.appendChild(a);
-    b.insertAdjacentHTML('beforeend', '<span class="rq-plate"><span class="rq-name">' + esc(s.name) + '</span><span class="rq-holder" translate="no">' + esc(who) + '</span></span>');
-    /* the relic's working look (its offhand sprite) while pointed at or focused */
-    if (def.b && def.b.length) { const on = () => im.set(def.b.concat(def.a)), off = () => im.set(def.a);
-      b.addEventListener('mouseenter', on); b.addEventListener('mouseleave', off); b.addEventListener('focus', on); b.addEventListener('blur', off); }
-    /* a slight lean toward the pointer */
-    b.addEventListener('pointermove', e => { if (!fine.matches || still.matches || e.pointerType !== 'mouse') return; const r = a.getBoundingClientRect();
-      b.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3)); b.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3)); });
-    b.addEventListener('pointerleave', () => { b.style.setProperty('--px', 0); b.style.setProperty('--py', 0); });
-    b.addEventListener('click', () => open(s.slot, im, b));
-    return b; }
+  function card(s, i, o, k) {
+    const li = h('li', 'rq-slot'), deal = h('div', 'rq-deal'), tilt = h('div', 'rq-tilt'), b = h('button', 'rq-card ' + (s.discovered ? 'is-found' : 'is-veiled'));
+    b.type = 'button'; li.style.setProperty('--k', Math.min(k, 6)); li.style.setProperty('--rz', ((i % 2 ? 1 : -1) * (3 + (i * 7) % 5)) + 'deg');
+    b.style.setProperty('--o', Math.max(0, o)); b.style.setProperty('--ph', '-' + ((s.slot * 1.37) % 7).toFixed(2) + 's');
+    b.innerHTML = back(s);
+    const c = { li, b, s, im: null, def: null };
+    if (s.discovered) {
+      const def = defOf(s.relic), who = holderOf(s); c.def = def;
+      b.style.setProperty('--c', def.g);
+      b.setAttribute('aria-label', 'Reliquia ' + num(s.slot) + ': ' + s.name + (who ? ', la tiene ' + who : ''));
+      const face = h('span', 'rq-face rq-front'); face.setAttribute('aria-hidden', 'true');
+      face.innerHTML = '<span class="rq-num">' + num(s.slot) + '</span><span class="rq-light"><span class="rq-rays"></span><span class="rq-glow"></span><span class="rq-pool"></span></span>' +
+        '<span class="rq-ring"></span>' + motes(s.slot, 9, 'rq-motes');
+      const relic = h('span', 'rq-relic'), fl = h('span', 'rq-float'), im = U.animTex(def.a, s.relic); im.setAttribute('aria-hidden', 'true');
+      fl.appendChild(im); relic.appendChild(fl); face.appendChild(relic); c.im = im;
+      face.insertAdjacentHTML('beforeend', '<span class="rq-sheen"></span><span class="rq-burst"></span><span class="rq-plate"><span class="rq-name">' + esc(s.name) + '</span>' +
+        '<span class="rq-holder" translate="no">' + esc(who) + '</span></span><span class="rq-shade"></span>');
+      b.appendChild(face);
+    } else b.setAttribute('aria-label', 'Reliquia ' + num(s.slot) + ': sin descubrir');
+    b.addEventListener('click', () => press(i));
+    /* the card in the middle leans toward a mouse and its sheen follows it */
+    b.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !fine.matches || still.matches || i !== act) return; const r = b.getBoundingClientRect();
+      tilt.style.setProperty('--tx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3)); tilt.style.setProperty('--ty', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3)); });
+    b.addEventListener('pointerleave', () => { tilt.style.setProperty('--tx', 0); tilt.style.setProperty('--ty', 0); });
+    tilt.appendChild(b); deal.appendChild(tilt); li.appendChild(deal);
+    return c;
+  }
 
-  /* every undiscovered slot gets exactly this: darkness, smoke and ash, and the same words */
-  function veiled(i) {
-    const d = h('div', 'rq-niche is-veiled');
-    d.style.setProperty('--o', i); d.style.setProperty('--ph', '-' + ((i * 2.9) % 23).toFixed(2) + 's');
-    d.innerHTML = '<span class="rq-arch" aria-hidden="true"><span class="rq-smoke"></span>' + motes(i + 101, 5, 'rq-ash') + '</span>' +
-      '<span class="rq-plate"><span class="rq-name">Sin descubrir</span><span class="rq-holder">&nbsp;</span></span>';
-    return d; }
+  function sock(s, i) {
+    const b = h('button', 'rq-sock' + (s.discovered ? ' is-found' : '')); b.type = 'button';
+    b.setAttribute('aria-label', 'Reliquia ' + num(s.slot) + (s.discovered ? ': ' + s.name : ': sin descubrir'));
+    if (s.discovered) { const def = defOf(s.relic), im = U.animTex(def.a, s.relic); im.setAttribute('aria-hidden', 'true'); b.style.setProperty('--c', def.g); b.appendChild(im); }
+    b.addEventListener('click', () => go(i));
+    return b;
+  }
 
-  function flare(li) { const a = li.querySelector('.rq-arch'); if (!a || still.matches) return; const f = h('span', 'rq-flare'); f.setAttribute('aria-hidden', 'true'); a.appendChild(f); setTimeout(() => f.remove(), 2200); }
+  function flare(c, delay) { if (still.matches) return; setTimeout(() => { c.b.classList.remove('is-flare'); void c.b.offsetWidth; c.b.classList.add('is-flare'); setTimeout(() => c.b.classList.remove('is-flare'), 1500); }, delay); }
 
-  /* ---------- the latest hand-overs across every relic ---------- */
-  const mins = c => { const m = String(c.time || '').match(/(\d+):(\d+)\s*(am|pm)/i); if (!m) return 0; const hh = (+m[1] % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0); return ((hh + 5) % 24) * 60 + +m[2]; };
-  function act(c) {
+  /* ---------- the rail: where each card stands against the middle ---------- */
+  function measure() { if (!cards.length) return; centers = cards.map(c => c.li.offsetLeft + c.li.offsetWidth / 2); step = cards.length > 1 ? (centers[1] - centers[0]) || 1 : 1; }
+  function sched() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame() {
+    raf = 0; if (!cards.length) return;
+    const mid = rail.scrollLeft + rail.clientWidth / 2; let best = 0, bd = Infinity;
+    cards.forEach((c, i) => {
+      const d = (centers[i] - mid) / step, a = Math.abs(d); if (a < bd) { bd = a; best = i; }
+      const st = c.li.style; st.setProperty('--d', Math.max(-3, Math.min(3, d)).toFixed(3)); st.setProperty('--ad', Math.min(a, 3).toFixed(3));
+      st.setProperty('--dc', Math.max(-1, Math.min(1, d)).toFixed(3)); st.zIndex = String(40 - Math.round(Math.min(a, 3) * 10));
+    });
+    if (best !== act) activate(best);
+  }
+  function go(i, now) {
+    if (!cards.length) return; i = Math.max(0, Math.min(cards.length - 1, i));
+    const left = centers[i] - rail.clientWidth / 2;
+    if (now || still.matches) rail.scrollLeft = left; else rail.scrollTo({ left, behavior: 'smooth' });
+  }
+
+  function activate(i) {
+    const prev = cards[act]; if (prev) { prev.li.classList.remove('is-active'); if (prev.im) prev.im.set(prev.def.a); }
+    act = i; const c = cards[i]; c.li.classList.add('is-active');
+    if (c.im && c.def.b && c.def.b.length) c.im.set(c.def.b.concat(c.def.a));
+    if (c.def) stage.style.setProperty('--amb', c.def.g); else stage.style.removeProperty('--amb');
+    [...dock.children].forEach((d, k) => { d.classList.toggle('is-on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    prevB.disabled = i === 0; nextB.disabled = i === cards.length - 1;
+    reading(c.s);
+  }
+
+  /* a tap: another card comes to the middle; the middle one answers */
+  function press(i) {
+    if (i !== act) return go(i);
+    const c = cards[i]; if (still.matches) return;
+    const cls = c.s.discovered ? 'is-pulse' : 'is-shake';
+    c.b.classList.remove(cls); void c.b.offsetWidth; c.b.classList.add(cls); setTimeout(() => c.b.classList.remove(cls), 900);
+    if (c.s.discovered) flare(c, 0);
+  }
+
+  /* mouse drag on the rail (touch scrolls natively) */
+  function grab() {
+    let g = null, moved = false;
+    rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; g = { x: e.clientX, l: rail.scrollLeft, k: act, dx: 0 }; moved = false; });
+    addEventListener('pointermove', e => { if (!g) return; const dx = e.clientX - g.x;
+      if (!moved && Math.abs(dx) > 6) { moved = true; rail.classList.add('is-drag'); }
+      if (moved) { g.dx = dx; rail.scrollLeft = g.l - dx; } });
+    addEventListener('pointerup', () => { if (!g) return; const was = moved, s = g; g = null; if (!was) return;
+      rail.classList.remove('is-drag'); frame();
+      let k = act; if (k === s.k && Math.abs(s.dx) > step * .12) k += s.dx < 0 ? 1 : -1; go(k); });
+    rail.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    rail.addEventListener('dragstart', e => e.preventDefault());
+  }
+
+  /* ---------- the middle card's reading ---------- */
+  function deed(c) {
     const n = '<b translate="no">' + esc(c.name) + '</b>', f = '<b translate="no">' + esc(c.from_name || '') + '</b>';
     return c.action === 'found' ? n + ' la encontró' : c.action === 'recovered' ? n + ' la recuperó de ' + f : n + ' se la quitó a ' + f; }
   const when = c => [c.day != null ? 'Día ' + esc(String(c.day)) : '', esc(c.time || '')].filter(Boolean).join(', ');
-  function renderFeed() {
+  let capFor = '';
+  function reading(s) {
+    const key = s.discovered ? [s.slot, s.relic, holderOf(s), (s.custody || []).length, s.last_equipped].join('|') : 'veiled';
+    if (key === capFor) return; capFor = key;
+    if (!s.discovered) {
+      cap.style.removeProperty('--c');
+      cap.innerHTML = '<h3 class="rq-cap-name is-veiled">Sin descubrir</h3><p class="rq-cap-desc">Sellada. Nadie la ha equipado todavía.</p>';
+    } else {
+      const def = defOf(s.relic), who = holderOf(s), desc = (T.reliquias || {})[s.relic] || '', chain = s.custody || [];
+      cap.style.setProperty('--c', def.g);
+      let at = '';
+      if (s.last_equipped && opts.relDay && opts.t12) { const t = opts.t12(s.last_equipped); if (t) at = 'Equipada por última vez ' + opts.relDay(s.last_equipped) + ' a las ' + t; }
+      cap.innerHTML = '<h3 class="rq-cap-name">' + esc(s.name) + '</h3>' + (desc ? '<p class="rq-cap-desc">' + esc(desc) + '</p>' : '') +
+        (who ? '<div class="rq-cap-who"><span class="rq-lab">La tiene</span><span class="rq-who" translate="no">' + esc(who) + '</span>' + (at ? '<span class="rq-at">' + esc(at) + '</span>' : '') + '</div>' : '') +
+        (chain.length ? '<h4 class="rq-cap-h">Historial</h4><ol class="rq-chain">' + chain.slice().reverse().map((c, i) =>
+          '<li class="act-' + esc(c.action) + (i === 0 ? ' is-now' : '') + '" style="--k:' + Math.min(i, 10) + '"><span class="rq-node" aria-hidden="true"></span>' +
+          '<p class="rq-act">' + deed(c) + '</p><p class="rq-when">' + when(c) + '</p></li>').join('') + '</ol>' : '');
+    }
+    if (!still.matches && dealt) cap.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+  }
+
+  /* ---------- the latest hand-overs across every relic ---------- */
+  const mins = c => { const m = String(c.time || '').match(/(\d+):(\d+)\s*(am|pm)/i); if (!m) return 0; const hh = (+m[1] % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0); return ((hh + 5) % 24) * 60 + +m[2]; };
+  function latest() {
     const all = []; found().forEach(s => (s.custody || []).forEach((c, i) => all.push({ s, c, i })));
     const byTs = all.length && all.every(x => x.c.ts && !isNaN(Date.parse(x.c.ts)));
-    all.sort((x, y) => byTs ? Date.parse(y.c.ts) - Date.parse(x.c.ts) : (y.c.day * 1440 + mins(y.c)) - (x.c.day * 1440 + mins(x.c)) || y.i - x.i);
+    return all.sort((x, y) => byTs ? Date.parse(y.c.ts) - Date.parse(x.c.ts) : (y.c.day * 1440 + mins(y.c)) - (x.c.day * 1440 + mins(x.c)) || y.i - x.i);
+  }
+  function renderFeed() {
+    const all = latest();
     movesEl.innerHTML = '';
     if (!all.length) { movesEl.innerHTML = '<li class="rq-none">Nadie ha equipado una reliquia todavía.</li>'; return; }
-    all.slice(0, FEED).forEach(({ s, c }) => {
-      const def = defOf(s.relic), li = h('li'), b = h('button', 'rq-move'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+    all.slice(0, FEED).forEach(({ s, c }, k) => {
+      const def = defOf(s.relic), li = h('li'), b = h('button', 'rq-move act-' + c.action); b.type = 'button'; li.style.setProperty('--k', k);
       const ic = h('span', 'rq-mini'), im = U.animTex(def.a, s.relic); im.setAttribute('aria-hidden', 'true'); ic.style.setProperty('--c', def.g); ic.appendChild(im);
       b.appendChild(ic);
-      b.insertAdjacentHTML('beforeend', '<span class="rq-move-t"><span class="rq-move-r">' + esc(s.name) + '</span> <span class="rq-move-a">' + act(c) + '</span></span><span class="rq-move-w">' + when(c) + '</span>');
-      b.addEventListener('click', () => open(s.slot, im, b));
-      li.appendChild(b); movesEl.appendChild(li); }); }
-
-  /* ---------- the relic, open ---------- */
-  function buildDialog() {
-    dlg = h('dialog', 'rq-dialog'); dlg.setAttribute('aria-labelledby', 'rq-d-name');
-    dlg.innerHTML = '<div class="rq-d"><div class="rq-d-stage"><div class="rq-d-art"></div>' +
-      '<button class="rq-d-btn rq-d-prev" type="button" aria-label="Reliquia anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>' +
-      '<button class="rq-d-btn rq-d-next" type="button" aria-label="Reliquia siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>' +
-      '<div class="rq-d-info" tabindex="-1" autofocus></div>' +
-      '<button class="rq-d-btn rq-d-close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
-    document.body.appendChild(dlg);
-    panel = dlg.querySelector('.rq-d'); stage = dlg.querySelector('.rq-d-art'); info = dlg.querySelector('.rq-d-info');
-    navPrev = dlg.querySelector('.rq-d-prev'); navNext = dlg.querySelector('.rq-d-next');
-    dlg.querySelector('.rq-d-close').addEventListener('click', close);
-    navPrev.addEventListener('click', () => step(-1)); navNext.addEventListener('click', () => step(1));
-    dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
-    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
-    dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
-  }
-
-  function fill(s, quiet) {
-    openSlot = s.slot;
-    const def = defOf(s.relic), who = holderOf(s), desc = (T.reliquias || {})[s.relic] || '', chain = s.custody || [];
-    panel.style.setProperty('--c', def.g);
-    stage.innerHTML = ''; const { a } = arch(s, def, true); stage.appendChild(a);
-    let at = '';
-    if (s.last_equipped && opts.relDay && opts.t12) { const t = opts.t12(s.last_equipped); if (t) at = 'Equipada por última vez ' + opts.relDay(s.last_equipped) + ' a las ' + t; }
-    info.innerHTML = '<h2 class="rq-d-name" id="rq-d-name">' + esc(s.name) + '</h2>' + (desc ? '<p class="rq-d-desc">' + esc(desc) + '</p>' : '') +
-      (who ? '<div class="rq-d-holder"><span class="rq-d-lab">La tiene</span><span class="rq-d-who" translate="no">' + esc(who) + '</span>' + (at ? '<span class="rq-d-at">' + esc(at) + '</span>' : '') + '</div>' : '') +
-      (chain.length ? '<h3 class="rq-d-h">Historial</h3><ol class="rq-chain">' + chain.map((c, i) =>
-        '<li class="act-' + esc(c.action) + (i === chain.length - 1 ? ' is-now' : '') + '" style="--k:' + Math.min(i, 10) + '"><span class="rq-node" aria-hidden="true"></span>' +
-        '<p class="rq-act">' + act(c) + '</p><p class="rq-when">' + when(c) + '</p></li>').join('') + '</ol>' : '');
-    panel.classList.toggle('is-quiet', !!quiet);
-    const many = found().length > 1; navPrev.hidden = navNext.hidden = !many;
-  }
-
-  function scrollLock(on) { const d = document.documentElement;
-    if (on) { d.style.setProperty('--rq-sbw', (innerWidth - d.clientWidth) + 'px'); d.classList.add('rq-lock'); } else d.classList.remove('rq-lock'); }
-
-  function open(slot, from, trigger) {
-    const s = slots.find(x => x.slot === slot && x.discovered); if (!s || busy) return;
-    fill(s);
-    if (!dlg.open) { returnTo = trigger || document.activeElement; scrollLock(true); dlg.classList.remove('is-closing'); dlg.showModal(); }
-    info.scrollTop = 0;
-    if (still.matches) { panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); return; }
-    /* measured before the panel starts moving, so the relic lands exactly where it rests */
-    if (from) fly(from);
-    const sheet = matchMedia('(max-width: 640px)').matches;
-    panel.animate(sheet ? [{ transform: 'translateY(32px)', opacity: 0 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(.98)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: sheet ? 450 : 400, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-  }
-
-  /* the relic leaves its niche and grows into the open view */
-  function fly(from) {
-    const to = stage.querySelector('canvas'); if (!to || !from.isConnected) return;
-    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); if (!a.width || !b.width) return;
-    const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; c.className = 'rq-fly px'; c.setAttribute('aria-hidden', 'true');
-    try { c.getContext('2d').drawImage(from, 0, 0); } catch (e) { return; }
-    c.style.cssText = 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;--c:' + (panel.style.getPropertyValue('--c') || '');
-    dlg.appendChild(c); to.style.visibility = 'hidden';
-    const sx = a.width / b.width, dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
-    const run = c.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ')' }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.65, 0, .35, 1)' });
-    const done = () => { to.style.visibility = ''; c.remove(); }; run.onfinish = done; run.oncancel = done;
-  }
-
-  function step(dir) {
-    const list = found(); if (list.length < 2 || busy) return;
-    const i = list.findIndex(s => s.slot === openSlot), s = list[(i + dir + list.length) % list.length];
-    fill(s); info.scrollTop = 0;
-    if (still.matches) return;
-    const r = stage.querySelector('.rq-relic');
-    if (r) r.animate([{ transform: 'translateX(' + dir * 24 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 350, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-    info.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-  }
-
-  function close() {
-    if (!dlg.open || busy) return;
-    const end = () => { busy = false; dlg.classList.remove('is-closing'); dlg.close(); scrollLock(false); openSlot = null;
-      const t = returnTo && returnTo.isConnected ? returnTo : caseEl.querySelector('.is-found'); if (t) t.focus({ preventScroll: true }); returnTo = null; };
-    if (still.matches) return end();
-    busy = true; dlg.classList.add('is-closing');
-    const sheet = matchMedia('(max-width: 640px)').matches;
-    const run = panel.animate(sheet ? [{ transform: 'none', opacity: 1 }, { transform: 'translateY(48px)', opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: 'scale(.99) translateY(-8px)', opacity: 0 }],
-      { duration: sheet ? 240 : 160, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'forwards' });
-    run.onfinish = () => { end(); run.cancel(); };
+      b.insertAdjacentHTML('beforeend', '<span class="rq-move-t"><span class="rq-move-r">' + esc(s.name) + '</span> <span class="rq-move-a">' + deed(c) + '</span></span><span class="rq-move-w">' + when(c) + '</span>');
+      b.addEventListener('click', () => { const i = slots.indexOf(s), r = stage.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) stage.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' });
+        go(i); });
+      li.appendChild(b); movesEl.appendChild(li); });
   }
 
   window.Relics = { render };

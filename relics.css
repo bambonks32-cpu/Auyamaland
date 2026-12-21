@@ -1,241 +1,263 @@
-/* Auyamaland: the relic board (relics.js). Ten arched niches cut into the page. Inside a niche it is always night,
-   in both looks: a found relic lights its niche from below in its own colour; an undiscovered slot is smoke and ash,
-   every one the same. Colours, radii, easing and durations are theme.css tokens (DESIGN.md). */
+/* Auyamaland: the relic board (relics.js), ten cards on an altar. Phones first: the base rules are the phone's, wider
+   screens add to them. The altar (.rq-stage) is always night, in both looks (a dark island, like the hero); a found
+   relic's card shows its face in its own colour, an undiscovered one the sealed back, every one the same. Colours,
+   radii, easing and durations are theme.css tokens (DESIGN.md); a relic's colour (--c) is game data from ui.js. */
 
-#reliquias, .rq-dialog {
-  /* the inside of a niche */
+@property --amb { syntax: '<color>'; inherits: true; initial-value: oklch(0.46 0.18 27); }
+
+#reliquias, .rq-stage {
   --rq-void: color-mix(in oklab, var(--bg) 46%, black);
-  --rq-void-2: color-mix(in oklab, var(--bg) 80%, black);
+  --rq-void-2: color-mix(in oklab, var(--bg) 78%, black);
   --rq-rim: color-mix(in oklab, var(--edge) 80%, transparent);
   --rq-smoke: var(--muted);
-  --rq-on-void: var(--muted);
 }
-[data-theme="light"] #reliquias, [data-theme="light"] .rq-dialog {
-  --rq-void: color-mix(in oklab, var(--bg) 9%, black);
-  --rq-void-2: color-mix(in oklab, var(--bg) 17%, black);
-  --rq-rim: color-mix(in oklab, var(--edge) 45%, black);
-  --rq-smoke: var(--edge);
-  --rq-on-void: var(--edge);
-}
+[data-theme="light"] #reliquias { --rq-void: color-mix(in oklab, var(--bg) 9%, black); --rq-rim: color-mix(in oklab, var(--edge) 45%, black); }
 
-.rq { display: grid; gap: 56px; }
+.rq { display: grid; }
 .rq-empty { color: var(--muted); padding: 24px 0; }
 .rq-count { margin: 0; font: 500 0.875rem/1.4 var(--font-body); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rq-count b { font: 400 24px/1 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); margin-right: 3px; vertical-align: -2px; }
 
-/* ---------- the case ---------- */
-.rq-case {
-  --found: 0;
-  position: relative; isolation: isolate; list-style: none; margin: 0; padding: 12px 0 0;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 22px;
-}
-/* a red haze behind the arches that thickens as relics wake */
-.rq-case::before {
-  content: ""; position: absolute; inset: -14% -8% -6%; z-index: -1; pointer-events: none;
-  background: radial-gradient(58% 52% at 50% 44%, color-mix(in oklab, var(--crimson) calc(7% + var(--found) * 26%), transparent), transparent 72%);
-}
-[data-theme="light"] .rq-case::before { opacity: .55; }
-
-.rq-slot { min-width: 0; display: grid; container-type: inline-size; }
-.rq-niche {
-  position: relative; display: grid; align-content: start; gap: 16px; width: 100%; min-width: 0; margin: 0; padding: 0;
-  border: 0; background: none; color: inherit; font: inherit; text-align: center;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-}
-button.rq-niche { cursor: pointer; }
-.rq-niche:focus-visible { outline: none; }
-
-.rq-arch {
-  --art: 96px;
-  position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate; container-type: inline-size;
-  border-radius: 999px 999px var(--r-xs) var(--r-xs);
-  background: radial-gradient(95% 55% at 50% 110%, var(--rq-void-2), transparent 72%), var(--rq-void);
-  transition: transform var(--t-fast) var(--ease-spring);
-}
-/* the ledge the relic hangs over */
-.rq-arch::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12%; z-index: 1;
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--rq-void-2) 82%, var(--edge)), var(--rq-void));
-  box-shadow: 0 -1px 0 color-mix(in oklab, var(--rq-on-void) 12%, transparent);
-}
-/* depth: the rim and the dark that pools in the vault of the arch */
-.rq-arch::after {
-  content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 0 0 1px var(--rq-rim), inset 0 30px 34px -20px oklch(0 0 0 / .9), inset 0 0 44px oklch(0 0 0 / .5);
-  transition: box-shadow var(--t) var(--ease-out);
-}
-
-/* a found relic */
-.is-found .rq-arch, .rq-d-art .rq-arch { --rq-rim: color-mix(in oklab, var(--c) 36%, var(--edge)); }
-.rq-light { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.rq-glow {
-  position: absolute; inset: 0; opacity: .82;
+/* ---------- the altar ---------- */
+.rq-stage {
+  --amb: var(--crimson);
+  --cw: min(60vw, 232px); --gap: 12px; --art: 96px; --pad: 30px;
+  position: relative; isolation: isolate; overflow: hidden;
+  margin-inline: calc(var(--gutter-l) * -1) calc(var(--gutter-r) * -1);
   background:
-    radial-gradient(62% 44% at 50% 96%, color-mix(in oklab, var(--c) 50%, transparent), transparent 76%),
-    radial-gradient(46% 32% at 50% 50%, color-mix(in oklab, var(--c) 30%, transparent), transparent 72%);
-  transition: opacity var(--t) var(--ease-out);
+    radial-gradient(56% 46% at 50% calc(var(--pad) + var(--cw) * .7), color-mix(in oklab, var(--amb) calc(20% + var(--found, 0) * 12%), transparent), transparent 78%),
+    radial-gradient(120% 60% at 50% 100%, color-mix(in oklab, var(--amb) 10%, transparent), transparent 70%),
+    var(--rq-void-2);
+  border-block: 1px solid var(--edge-soft);
+  transition: --amb .9s var(--ease-out);
+  color: var(--text);
 }
+/* the great ring of glyphs the cards stand in, turning slowly */
+.rq-halo {
+  position: absolute; left: 50%; top: calc(var(--pad) + var(--cw) * .7); width: calc(var(--cw) * 2.5); aspect-ratio: 1; z-index: -1;
+  translate: -50% -50%; pointer-events: none; opacity: .2;
+  background: var(--amb);
+  -webkit-mask: var(--rq-halo, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  mask: var(--rq-halo, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  animation: rq-spin 160s linear infinite;
+}
+.rq-embers { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.rq-embers i {
+  position: absolute; left: var(--x); bottom: -6px; width: var(--s); height: var(--s); opacity: 0;
+  background: color-mix(in oklab, var(--amb) 60%, var(--gold)); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--amb) 70%, transparent);
+  animation: rq-ember calc(var(--d) * 1.6) linear var(--dl) infinite;
+}
+
+/* ---------- the rail ---------- */
+.rq-rail {
+  position: relative; display: flex; gap: var(--gap); margin: 0; list-style: none;
+  padding: var(--pad) calc(50% - var(--cw) / 2) 22px;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.rq-rail::-webkit-scrollbar { display: none; }
+.rq-rail.is-drag { scroll-snap-type: none; cursor: grabbing; }
+@media (hover: hover) and (pointer: fine) { .rq-rail { cursor: grab; } }
+
+/* where a card stands against the middle: --d (signed cards away), --ad (how far), --dc (-1 to 1); relics.js */
+.rq-slot {
+  flex: none; width: var(--cw); scroll-snap-align: center; transform-style: preserve-3d;
+  transform: perspective(1100px) translateX(calc(var(--d, 0) * -16%)) translateZ(calc(var(--ad, 0) * -120px)) rotateY(calc(var(--dc, 0) * 36deg));
+  will-change: transform;
+}
+.rq-deal, .rq-tilt { transform-style: preserve-3d; }
+/* dealt the first time the altar is seen */
+.rq-deal { transition: opacity .5s var(--ease-out) calc(var(--k, 0) * 70ms), transform .9s var(--ease-out) calc(var(--k, 0) * 70ms); }
+.rq-stage:not(.is-dealt) .rq-deal { opacity: 0; transform: translateY(70px) rotate(var(--rz, 0deg)) scale(.9); }
+.rq-tilt {
+  transform: rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg));
+  transition: transform .5s var(--ease-out);
+}
+
+/* ---------- a card ---------- */
+.rq-card {
+  position: relative; display: block; width: 100%; aspect-ratio: 5 / 8; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; transform-style: preserve-3d; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent;
+  transition: transform .9s var(--ease-in-out) calc(var(--o, 0) * 170ms);
+}
+.rq-stage.is-settled .rq-card { transition-delay: 0s; }
+/* a found card shows its back until it turns over */
+.rq-stage:not(.is-lit) .is-found, .is-found.is-turned { transform: rotateY(180deg); }
+.rq-card:focus-visible { outline: none; }
+.rq-card:focus-visible .rq-face { box-shadow: var(--face-sh), 0 0 0 2px var(--gold); }
+
+.rq-face {
+  --face-sh: inset 0 0 0 1px var(--rim), inset 0 0 0 6px var(--rq-void), inset 0 0 0 7px color-mix(in oklab, var(--rim) 45%, transparent), 0 26px 40px -22px black;
+  --rim: var(--rq-rim);
+  position: absolute; inset: 0; overflow: hidden; border-radius: var(--r);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: radial-gradient(90% 46% at 50% 108%, color-mix(in oklab, var(--rq-void-2) 70%, var(--edge)), transparent 72%), var(--rq-void);
+  box-shadow: var(--face-sh);
+}
+.is-found .rq-back { transform: rotateY(180deg); }
+/* the cards beside the middle sink into shadow */
+.rq-shade { position: absolute; inset: 0; z-index: 9; background: black; pointer-events: none; opacity: calc(min(var(--ad, 0), 2.2) * .3); }
+.rq-num {
+  position: absolute; top: 5%; left: 0; right: 0; z-index: 6; text-align: center;
+  font: 400 16px/1 var(--font-display); -webkit-font-smoothing: none; color: color-mix(in oklab, var(--rq-smoke) 55%, var(--faint)); letter-spacing: 2px;
+}
+.rq-front .rq-num { color: color-mix(in oklab, var(--c) 60%, var(--muted)); }
+.rq-plate { position: absolute; left: 10px; right: 10px; bottom: 7%; z-index: 6; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.rq-name { font: 400 16px/1.25 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); text-wrap: balance; overflow-wrap: anywhere; text-shadow: var(--mc-shadow); }
+.rq-holder { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.8125rem/1.3 var(--font-body); color: var(--text); }
+.is-veiled .rq-name, .rq-back .rq-name { color: var(--faint); }
+
+/* the face: the relic in its own light, rays and a ring of glyphs turning behind it */
+.is-found .rq-front { --rim: color-mix(in oklab, var(--c) 42%, var(--edge)); background: radial-gradient(80% 50% at 50% 104%, color-mix(in oklab, var(--c) 34%, transparent), transparent 74%), var(--rq-void); }
+.rq-light { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.rq-rays {
+  position: absolute; left: 50%; top: 44%; width: 190%; aspect-ratio: 1; translate: -50% -50%; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--c) 30%, transparent) 0deg 5deg, transparent 5deg 20deg);
+  -webkit-mask: radial-gradient(closest-side, black 6%, transparent 62%); mask: radial-gradient(closest-side, black 6%, transparent 62%);
+  animation: rq-spin 70s linear infinite;
+}
+.rq-glow { position: absolute; inset: 0; background: radial-gradient(42% 26% at 50% 44%, color-mix(in oklab, var(--c) 46%, transparent), transparent 74%); }
 .rq-pool {
-  position: absolute; left: 50%; bottom: 8%; width: 58%; height: 9%; translate: -50% 0; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 72%, transparent), transparent);
+  position: absolute; left: 50%; top: 63%; width: 56%; height: 6%; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 70%, transparent), transparent);
   animation: rq-pool 7s ease-in-out var(--ph, 0s) infinite;
 }
-.rq-relic { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding-bottom: 12%; }
-.rq-float {
-  display: block; translate: calc(var(--px, 0) * 5px) calc(var(--py, 0) * 3px);
-  transition: translate .6s var(--ease-out);
-  animation: rq-float 7s ease-in-out var(--ph, 0s) infinite;
+.rq-ring {
+  position: absolute; left: 50%; top: 44%; width: 94%; aspect-ratio: 1; translate: -50% -50%; z-index: 2; pointer-events: none;
+  background: var(--c); opacity: .5;
+  -webkit-mask: var(--rq-ring, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  mask: var(--rq-ring, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  animation: rq-spin 40s linear infinite; transition: opacity var(--t) var(--ease-out);
 }
+.rq-relic { position: absolute; left: 0; right: 0; top: 44%; z-index: 4; display: grid; place-items: center; translate: 0 -50%; }
+.rq-float { display: block; animation: rq-float 6s ease-in-out var(--ph, 0s) infinite; }
 .rq-float canvas {
   display: block; width: var(--art); height: var(--art); image-rendering: pixelated;
-  filter: drop-shadow(0 0 12px color-mix(in oklab, var(--c) 55%, transparent)) drop-shadow(0 0 2px color-mix(in oklab, var(--c) 80%, transparent));
-  transition: transform var(--t) var(--ease-out), filter var(--t) var(--ease-out);
+  filter: drop-shadow(0 0 14px color-mix(in oklab, var(--c) 60%, transparent)) drop-shadow(0 0 2px color-mix(in oklab, var(--c) 85%, transparent));
+  transition: transform .5s var(--ease-spring);
 }
-.rq-motes, .rq-ash { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.rq-motes, .rq-ash { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .rq-motes i {
-  position: absolute; left: var(--x); bottom: 13%; width: 2px; height: 2px; opacity: 0;
+  position: absolute; left: var(--x); top: 62%; width: var(--s); height: var(--s); opacity: 0;
   background: var(--c); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--c) 70%, transparent);
   animation: rq-rise var(--d) linear var(--dl) infinite;
 }
-
-/* an undiscovered slot: smoke drifting in the dark, a little ash */
-.is-veiled .rq-arch {
-  background: radial-gradient(52% 18% at 50% 100%, color-mix(in oklab, var(--crimson) 30%, transparent), transparent 80%), radial-gradient(95% 55% at 50% 110%, var(--rq-void-2), transparent 72%), var(--rq-void);
+/* a foil sheen that crosses the middle card now and then */
+.rq-sheen {
+  position: absolute; inset: -20% -60%; z-index: 5; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 40%, color-mix(in oklab, var(--c) 30%, white 12%) 48%, oklch(1 0 0 / .16) 50%, transparent 58%);
+  mix-blend-mode: screen; translate: -60% 0;
 }
-.rq-smoke { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 1.2s var(--ease-out); opacity: .85; }
+.rq-slot.is-active .rq-sheen { animation: rq-sheen 7s var(--ease-in-out) 1.2s infinite; }
+/* the moment it turns over or changes hands: a ring of its light thrown out */
+.rq-burst {
+  position: absolute; left: 50%; top: 44%; width: 120%; aspect-ratio: 1; translate: -50% -50%; z-index: 7; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, transparent 52%, color-mix(in oklab, var(--c) 85%, white 10%) 60%, transparent 70%);
+}
+.rq-stage.is-lit:not(.is-settled) .is-found .rq-burst { animation: rq-flare 1.3s var(--ease-out) calc(var(--o, 0) * 170ms + 520ms) both; }
+.is-flare .rq-burst { animation: rq-flare 1.3s var(--ease-out) both; }
+
+/* the back: every undiscovered slot the same, an eye sealed shut, smoke and ash */
+.rq-back {
+  background:
+    repeating-linear-gradient(45deg, color-mix(in oklab, var(--rq-smoke) 5%, transparent) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, color-mix(in oklab, var(--rq-smoke) 5%, transparent) 0 1px, transparent 1px 14px),
+    radial-gradient(70% 34% at 50% 104%, color-mix(in oklab, var(--crimson) 26%, transparent), transparent 76%),
+    var(--rq-void);
+}
+.rq-seal { position: absolute; left: 50%; top: 44%; width: 94%; aspect-ratio: 1; translate: -50% -50%; z-index: 2; }
+.rq-seal .rq-ring { --c: var(--rq-smoke); width: 100%; opacity: .2; animation-duration: 110s; animation-direction: reverse; }
+.rq-sigil { position: absolute; inset: 14%; width: 72%; height: 72%; overflow: visible; }
+.rq-sigil * { fill: none; stroke: color-mix(in oklab, var(--rq-smoke) 42%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rq-sigil .rq-lid { fill: var(--rq-void); stroke: color-mix(in oklab, var(--blood) 55%, transparent); }
+.rq-sigil .rq-seam { stroke: color-mix(in oklab, var(--blood) 90%, white 10%); stroke-width: 1.5; }
+/* light leaking through the closed eye, breathing */
+.rq-leak {
+  position: absolute; left: 50%; top: 50%; width: 46%; height: 14%; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--blood) 75%, transparent), transparent);
+  animation: rq-leak 4.5s ease-in-out var(--ph, 0s) infinite;
+}
+.rq-smoke { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .8; }
 .rq-smoke::before, .rq-smoke::after {
   content: ""; position: absolute; inset: -10% -70%;
   background:
-    radial-gradient(26% 18% at 34% 70%, color-mix(in oklab, var(--rq-smoke) 15%, transparent), transparent 70%),
-    radial-gradient(22% 14% at 60% 44%, color-mix(in oklab, var(--rq-smoke) 9%, transparent), transparent 70%),
-    radial-gradient(34% 12% at 48% 92%, color-mix(in oklab, var(--rq-smoke) 18%, transparent), transparent 70%);
+    radial-gradient(26% 16% at 34% 72%, color-mix(in oklab, var(--rq-smoke) 14%, transparent), transparent 70%),
+    radial-gradient(22% 12% at 60% 46%, color-mix(in oklab, var(--rq-smoke) 8%, transparent), transparent 70%),
+    radial-gradient(34% 10% at 48% 92%, color-mix(in oklab, var(--rq-smoke) 16%, transparent), transparent 70%);
   animation: rq-drift 26s ease-in-out var(--ph, 0s) infinite alternate;
 }
 .rq-smoke::after {
-  background:
-    radial-gradient(24% 16% at 66% 64%, color-mix(in oklab, var(--rq-smoke) 12%, transparent), transparent 70%),
-    radial-gradient(20% 12% at 40% 30%, color-mix(in oklab, var(--rq-smoke) 7%, transparent), transparent 70%);
+  background: radial-gradient(24% 14% at 66% 62%, color-mix(in oklab, var(--rq-smoke) 11%, transparent), transparent 70%), radial-gradient(20% 10% at 40% 30%, color-mix(in oklab, var(--rq-smoke) 7%, transparent), transparent 70%);
   animation-duration: 37s; animation-direction: alternate-reverse;
 }
 .rq-ash i {
-  position: absolute; left: var(--x); top: 6%; width: 2px; height: 2px; opacity: 0;
-  background: color-mix(in oklab, var(--rq-smoke) 75%, transparent);
+  position: absolute; left: var(--x); top: 4%; width: 2px; height: 2px; opacity: 0;
+  background: color-mix(in oklab, var(--rq-smoke) 70%, transparent);
   animation: rq-fall calc(var(--d) * 1.8) linear var(--dl) infinite;
 }
 
-/* the plate under each niche */
-.rq-plate { display: grid; gap: 6px; justify-items: center; min-width: 0; padding: 0 2px; }
-.rq-name { font: 400 16px/1.25 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); text-wrap: balance; overflow-wrap: anywhere; transition: text-shadow var(--t) var(--ease-out); }
-.rq-holder { font: 500 0.875rem/1.35 var(--font-body); color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.is-veiled .rq-name { color: var(--faint); }
+/* the middle card: awake */
+.rq-slot.is-active .rq-ring { opacity: .8; }
+.rq-slot.is-active .is-found .rq-front { --rim: color-mix(in oklab, var(--c) 70%, var(--gold)); }
+.rq-slot.is-active .rq-back { --rim: color-mix(in oklab, var(--blood) 45%, var(--edge)); }
+.rq-slot.is-active .rq-seal .rq-ring { opacity: .32; }
+/* a tap on the middle card: a found relic leaps; a sealed one shudders and its eye strains */
+.is-pulse .rq-float canvas { animation: rq-leap .7s var(--ease-out); }
+.is-pulse .rq-ring { animation-duration: 3s; }
+.is-shake { animation: rq-shake .55s var(--ease-out); }
+.is-shake .rq-leak { animation: rq-strain .7s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .rq-slot:not(.is-active) .rq-card:hover .rq-shade { opacity: calc(min(var(--ad, 0), 2.2) * .18); }
+  .rq-slot.is-active .is-found:hover .rq-float canvas { transform: translateY(-4px) scale(1.06); }
+}
 
-/* pointed at, focused, pressed */
-@media (hover: hover) {
-  .is-found:hover .rq-glow { opacity: 1; }
-  .is-found:hover .rq-arch { --rq-rim: color-mix(in oklab, var(--c) 72%, var(--gold)); }
-  .is-found:hover .rq-float canvas {
-    transform: translateY(-4px) scale(1.08);
-    filter: drop-shadow(0 0 20px color-mix(in oklab, var(--c) 75%, transparent)) drop-shadow(0 0 2px var(--c)) brightness(1.08);
-  }
-  .is-found:hover .rq-name { text-shadow: 0 0 14px color-mix(in oklab, var(--gold) 45%, transparent); }
-  .is-veiled:hover .rq-smoke { opacity: 1; }
-}
-.is-found:focus-visible .rq-arch { outline: 2px solid var(--gold); outline-offset: 4px; }
-.is-found:focus-visible .rq-glow { opacity: 1; }
-.is-found:active .rq-arch { transform: scale(.96); }
-[data-theme="light"] .is-found:hover .rq-name { text-shadow: none; }
+/* the loops stop while the altar is off screen, and on every card but the middle one */
+.rq-stage.is-away *, .rq-stage.is-away *::before, .rq-stage.is-away *::after { animation-play-state: paused !important; }
+.rq-slot:not(.is-active) :is(.rq-rays, .rq-ring, .rq-pool, .rq-float, .rq-motes i, .rq-ash i, .rq-leak),
+.rq-slot:not(.is-active) .rq-smoke::before, .rq-slot:not(.is-active) .rq-smoke::after { animation-play-state: paused; }
 
-/* the first time the case is seen, the found relics catch light one after another */
-.rq-case:not(.is-lit) .is-found .rq-light { opacity: 0; }
-.rq-case:not(.is-lit) .is-found .rq-relic { opacity: .3; filter: brightness(0); }
-.rq-case:not(.is-lit) .rq-smoke, .rq-case:not(.is-lit) .rq-ash { opacity: 0; }
-.rq-case.is-lit:not(.is-settled) .is-found .rq-light { animation: rq-ignite 1.3s var(--ease-out) calc(var(--o) * 220ms + 150ms) both; }
-.rq-case.is-lit:not(.is-settled) .is-found .rq-relic { animation: rq-wake 1.4s var(--ease-out) calc(var(--o) * 220ms + 250ms) both; }
-.rq-case.is-lit:not(.is-settled) .rq-smoke, .rq-case.is-lit:not(.is-settled) .rq-ash { animation: rq-fade 2.2s ease-out calc(var(--o) * 70ms) both; }
-/* a relic that changes hands while you watch */
-.rq-flare {
-  position: absolute; inset: 0; z-index: 5; pointer-events: none;
-  background: radial-gradient(circle at 50% 44%, transparent 0 26%, color-mix(in oklab, var(--c, var(--gold)) 80%, transparent) 30%, transparent 36%);
-  animation: rq-flare 1.8s var(--ease-out) both;
+/* ---------- the arrows (wider screens) and the hotbar ---------- */
+.rq-nav {
+  position: absolute; top: calc(var(--pad) + var(--cw) * .7); z-index: 50; display: none; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0;
+  border: 1px solid color-mix(in oklab, var(--muted) 22%, transparent); border-radius: var(--r-pill);
+  background: oklch(0 0 0 / .35); color: var(--muted); cursor: pointer; backdrop-filter: blur(8px);
+  transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out), scale var(--t-fast) var(--ease-spring);
 }
-/* the loops stop while the case is off screen */
-.rq-case.is-away *, .rq-case.is-away *::before, .rq-case.is-away *::after { animation-play-state: paused !important; }
+.rq-nav svg { width: 18px; height: 18px; }
+.rq-nav:disabled { opacity: .3; cursor: default; }
+.rq-nav:not(:disabled):active { scale: .96; }
+.rq-nav:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) { .rq-nav:not(:disabled):hover { color: var(--gold); border-color: color-mix(in oklab, var(--gold) 50%, transparent); } }
+.rq-prev { left: 16px; }
+.rq-next { right: 16px; }
 
-@keyframes rq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes rq-pool { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.8); opacity: .55; } }
-@keyframes rq-rise { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: .9; } 70% { opacity: .45; } 100% { transform: translate(var(--dx), -100cqw); opacity: 0; } }
-@keyframes rq-fall { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .55; } 100% { transform: translate(var(--dx), 104cqw); opacity: 0; } }
-@keyframes rq-drift { from { transform: translateX(-14%); } to { transform: translateX(14%); } }
-@keyframes rq-ignite { 0% { opacity: 0; } 9% { opacity: .85; } 15% { opacity: .12; } 26% { opacity: 1; } 38% { opacity: .5; } 100% { opacity: 1; } }
-@keyframes rq-wake { from { opacity: .3; filter: brightness(0); transform: translateY(10px); } to { opacity: 1; filter: brightness(1); transform: none; } }
-@keyframes rq-fade { from { opacity: 0; } }
-@keyframes rq-flare { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+/* the ten slots as the game's hotbar: the selected one framed in gold */
+.rq-dock { position: relative; z-index: 2; display: flex; justify-content: center; padding: 0 10px 22px; }
+.rq-sock {
+  position: relative; display: grid; place-items: center; flex: 1 1 0; max-width: 34px; aspect-ratio: 1; margin: 0; padding: 0;
+  border: 0; background: color-mix(in oklab, var(--panel-2) 80%, transparent); box-shadow: var(--inset), 0 0 0 1px oklch(0 0 0 / .5);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.rq-sock canvas { width: min(32px, 94%); height: auto; aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 0 4px color-mix(in oklab, var(--c) 50%, transparent)); }
+.rq-sock:not(.is-found)::before { content: ""; width: 4px; height: 4px; background: color-mix(in oklab, var(--blood) 55%, transparent); box-shadow: 0 0 6px color-mix(in oklab, var(--blood) 50%, transparent); }
+.rq-sock::after { content: ""; position: absolute; inset: -3px; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 2px var(--gold); opacity: 0; scale: .8; transition: opacity var(--t-fast) var(--ease-out), scale var(--t) var(--ease-spring); }
+.rq-sock.is-on::after { opacity: 1; scale: 1; }
+.rq-sock:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; z-index: 2; }
 
-/* ---------- the latest hand-overs ---------- */
-.rq-feed { display: grid; gap: 14px; }
-.rq-feed h3 { margin: 0; }
-.rq-moves { list-style: none; margin: 0; padding: 0; columns: 2 360px; column-gap: 48px; }
-.rq-moves li { break-inside: avoid; border-top: 1px solid var(--edge-soft); }
-.rq-move {
-  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; width: 100%; margin: 0; padding: 10px 8px;
-  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); font: 400 0.875rem/1.45 var(--font-body); text-align: start;
-  cursor: pointer; transition: background-color var(--t-fast) var(--ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-}
-@media (hover: hover) { .rq-move:hover { background: color-mix(in oklab, var(--panel-2) 70%, transparent); } }
-.rq-move:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.rq-mini {
-  grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-xs);
-  background: radial-gradient(circle at 50% 75%, color-mix(in oklab, var(--c) 34%, transparent), transparent 70%), var(--rq-void);
-  box-shadow: inset 0 0 0 1px var(--rq-rim), inset 0 6px 10px oklch(0 0 0 / .5);
-}
-.rq-mini canvas { width: 32px; height: 32px; image-rendering: pixelated; }
-.rq-move-t { grid-row: span 2; min-width: 0; overflow-wrap: anywhere; }
-.rq-move-r { color: var(--gold); font-weight: 600; }
-.rq-move-a b { color: var(--text); font-weight: 600; }
-.rq-move-w { grid-row: span 2; color: var(--faint); font: 500 0.8125rem/1.45 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rq-none { color: var(--muted); padding: 14px 0; }
-
-/* ---------- the relic, open ---------- */
-html.rq-lock { overflow: hidden; padding-right: var(--rq-sbw, 0px); }
-.rq-dialog {
-  width: min(920px, calc(100vw - 32px)); max-width: none; max-height: min(700px, calc(100dvh - 48px));
-  margin: auto; padding: 0; border: 0; background: transparent; color: var(--text); overflow: visible;
-}
-.rq-dialog[open] { display: flex; }
-.rq-dialog::backdrop { background: var(--scrim); backdrop-filter: blur(6px); animation: rq-fade .4s ease-out both; }
-.rq-dialog.is-closing::backdrop { animation: rq-fade-out .2s ease-out both; }
-@keyframes rq-fade-out { to { opacity: 0; } }
-.rq-d {
-  position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, 5fr) minmax(0, 7fr);
-  background: var(--panel); border: 1px solid var(--edge); border-radius: var(--r-lg); overflow: hidden;
-  box-shadow: var(--sh-3), 0 0 140px -50px color-mix(in oklab, var(--c) 50%, transparent);
-}
-.rq-d-stage {
-  position: relative; display: grid; place-items: center; padding: 56px 48px; container-type: inline-size;
-  background: radial-gradient(70% 55% at 50% 72%, color-mix(in oklab, var(--c) 20%, transparent), transparent 72%), linear-gradient(var(--rq-void-2), var(--rq-void));
-  border-right: 1px solid var(--edge-soft);
-}
-.rq-d-art { width: min(100%, 240px); }
-.rq-d-art .rq-arch { --art: 160px; }
-.rq-d-info { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; padding: 44px 44px 36px; display: grid; align-content: start; gap: 18px; }
-.rq-d-info:focus { outline: none; }
-.rq-d-name {
-  margin: 0; padding-right: 44px; font: 400 32px/1.15 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); text-wrap: balance;
-  text-shadow: 0 0 26px color-mix(in oklab, var(--c) 45%, transparent);
-}
-[data-theme="light"] .rq-d-name { text-shadow: none; }
-.rq-d-desc { margin: 0; max-width: 62ch; color: var(--muted); font: 400 1rem/1.6 var(--font-body); text-wrap: pretty; }
-.rq-d-holder { display: grid; gap: 4px; padding-top: 18px; border-top: 1px solid var(--edge-soft); }
-.rq-d-lab { color: var(--faint); font: 500 0.8125rem/1.45 var(--font-body); }
-.rq-d-who { font: 400 24px/1.2 var(--font-display); -webkit-font-smoothing: none; color: var(--text); overflow-wrap: anywhere; }
-.rq-d-at { color: var(--muted); font: 500 0.8125rem/1.45 var(--font-body); }
-.rq-d-h { margin: 10px 0 0; font: 600 1.0625rem/1.3 var(--font-body); }
+/* ---------- the middle card's reading, and the latest hand-overs ---------- */
+.rq-below { display: grid; gap: 44px; margin-top: 28px; }
+.rq-cap { display: grid; align-content: start; gap: 14px; min-height: 8rem; }
+.rq-cap-name { margin: 0; font: 400 24px/1.2 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); text-wrap: balance; }
+.rq-cap-name.is-veiled { color: var(--faint); }
+.rq-cap-desc { margin: 0; max-width: 62ch; color: var(--muted); font: 400 0.9375rem/1.6 var(--font-body); text-wrap: pretty; }
+.rq-cap-who { display: grid; gap: 4px; padding: 16px 0 2px; border-top: 1px solid var(--edge-soft); }
+.rq-lab { color: var(--faint); font: 500 0.8125rem/1.45 var(--font-body); }
+.rq-who { font: 400 24px/1.2 var(--font-display); -webkit-font-smoothing: none; color: var(--text); overflow-wrap: anywhere; }
+.rq-at { color: var(--muted); font: 500 0.8125rem/1.45 var(--font-body); }
+.rq-cap-h { margin: 8px 0 0; font: 600 1rem/1.3 var(--font-body); }
 
 .rq-chain { list-style: none; margin: 0; padding: 0; }
-.rq-chain li {
-  position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding-bottom: 18px;
-  animation: rq-in .45s var(--ease-out) calc(var(--k) * 50ms + 200ms) both;
-}
+.rq-chain li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding-bottom: 16px; animation: rq-in .45s var(--ease-out) calc(var(--k) * 50ms + 120ms) both; }
 .rq-chain li::before { content: ""; position: absolute; left: 11px; top: 20px; bottom: 2px; width: 2px; background: var(--edge); }
 .rq-chain li:last-child { padding-bottom: 0; }
 .rq-chain li:last-child::before { display: none; }
@@ -248,66 +270,69 @@ html.rq-lock { overflow: hidden; padding-right: var(--rq-sbw, 0px); }
 .act-recovered { --nc: var(--pumpkin-hi); }
 .rq-chain .is-now .rq-node { background: var(--nc); box-shadow: 0 0 0 2px var(--nc), 0 0 14px color-mix(in oklab, var(--nc) 70%, transparent); }
 .rq-chain .is-now .rq-act { color: var(--text); }
-.is-quiet .rq-chain li { animation: none; }
+
+.rq-feed { display: grid; gap: 12px; align-content: start; }
+.rq-feed h3 { margin: 0; }
+.rq-moves { list-style: none; margin: 0; padding: 0; }
+.rq-moves li { border-top: 1px solid var(--edge-soft); }
+.rq-move {
+  position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 2px 14px; width: 100%; min-height: 64px; margin: 0; padding: 10px 4px;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); font: 400 0.875rem/1.45 var(--font-body); text-align: start;
+  cursor: pointer; transition: background-color var(--t-fast) var(--ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.rq-move::before { content: ""; position: absolute; left: -2px; top: 14px; bottom: 14px; width: 2px; background: var(--nc); opacity: .8; }
+@media (hover: hover) { .rq-move:hover { background: color-mix(in oklab, var(--panel-2) 70%, transparent); } }
+.rq-move:active { background: color-mix(in oklab, var(--panel-2) 70%, transparent); }
+.rq-move:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.rq-mini {
+  grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-xs);
+  background: radial-gradient(circle at 50% 75%, color-mix(in oklab, var(--c) 34%, transparent), transparent 70%), var(--rq-void);
+  box-shadow: inset 0 0 0 1px var(--rq-rim), inset 0 6px 10px oklch(0 0 0 / .5);
+}
+.rq-mini canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+.rq-move-t { min-width: 0; overflow-wrap: anywhere; }
+.rq-move-r { color: var(--gold); font-weight: 600; }
+.rq-move-a b { color: var(--text); font-weight: 600; }
+.rq-move-w { grid-column: 2; color: var(--faint); font: 500 0.8125rem/1.45 var(--font-body); font-variant-numeric: tabular-nums; }
+.rq-none { color: var(--muted); padding: 14px 0; }
+
+/* ---------- wider screens ---------- */
+@media (min-width: 600px) {
+  .rq-stage { --cw: 220px; --gap: 16px; }
+  .rq-move { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .rq-move-t { grid-row: span 2; }
+  .rq-move-w { grid-row: span 2; grid-column: 3; white-space: nowrap; }
+}
+@media (min-width: 760px) {
+  .rq-stage { margin-inline: 0; border: 1px solid var(--edge-soft); border-radius: var(--r-lg); }
+  .rq-nav { display: grid; }
+  .rq-dock { gap: 0; }
+}
+@media (min-width: 980px) {
+  .rq-stage { --cw: 236px; --pad: 40px; }
+  .rq-rail { padding-bottom: 28px; }
+  .rq-below { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; margin-top: 36px; }
+  .rq-cap-name { font-size: 32px; }
+}
+
+@keyframes rq-spin { to { rotate: 1turn; } }
+@keyframes rq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes rq-pool { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.8); opacity: .55; } }
+@keyframes rq-rise { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: .9; } 70% { opacity: .4; } 100% { transform: translate(var(--dx), -220px); opacity: 0; } }
+@keyframes rq-ember { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .8; } 80% { opacity: .3; } 100% { transform: translate(var(--dx), -480px); opacity: 0; } }
+@keyframes rq-fall { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .55; } 100% { transform: translate(var(--dx), 340px); opacity: 0; } }
+@keyframes rq-drift { from { transform: translateX(-14%); } to { transform: translateX(14%); } }
+@keyframes rq-leak { 0%, 100% { opacity: .35; transform: scaleX(.8); } 50% { opacity: .95; transform: scaleX(1.1); } }
+@keyframes rq-strain { 0% { opacity: .4; transform: scale(1, 1); } 30% { opacity: 1; transform: scale(1.5, 2.6); } 100% { opacity: .5; transform: scale(1, 1); } }
+@keyframes rq-sheen { 0%, 70% { translate: -60% 0; opacity: 0; } 74% { opacity: 1; } 92% { opacity: 1; } 100% { translate: 60% 0; opacity: 0; } }
+@keyframes rq-flare { 0% { transform: scale(.25); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes rq-leap { 0% { transform: none; } 35% { transform: translateY(-16px) scale(1.18); } 100% { transform: none; } }
+@keyframes rq-shake { 0%, 100% { rotate: 0deg; } 20% { rotate: -2.5deg; } 40% { rotate: 2deg; } 60% { rotate: -1.2deg; } 80% { rotate: .6deg; } }
 @keyframes rq-in { from { opacity: 0; transform: translateY(6px); } }
 
-.rq-d-btn {
-  position: absolute; z-index: 6; display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
-  border: 1px solid var(--glass-edge); border-radius: var(--r-pill);
-  background: color-mix(in oklab, var(--panel) 72%, transparent); color: var(--muted); cursor: pointer; backdrop-filter: blur(8px);
-  transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), scale var(--t-fast) var(--ease-spring);
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-}
-.rq-d-btn svg { width: 18px; height: 18px; }
-@media (hover: hover) { .rq-d-btn:hover { color: var(--text); border-color: var(--edge); } }
-.rq-d-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.rq-d-btn:active { scale: .96; }
-.rq-d-close { top: 14px; right: 14px; }
-.rq-d-prev, .rq-d-next { top: 50%; margin-top: -20px; background: oklch(0 0 0 / .3); border-color: color-mix(in oklab, var(--rq-on-void) 22%, transparent); color: var(--rq-on-void); }
-.rq-d-prev { left: 14px; }
-.rq-d-next { right: 14px; }
-@media (hover: hover) { .rq-d-prev:hover, .rq-d-next:hover { color: var(--gold); border-color: color-mix(in oklab, var(--gold) 50%, transparent); } }
-[data-theme="light"] .rq-d-prev:hover, [data-theme="light"] .rq-d-next:hover { color: var(--bg); }
-.rq-fly {
-  position: fixed; z-index: 10; margin: 0; pointer-events: none; image-rendering: pixelated; transform-origin: center;
-  filter: drop-shadow(0 0 16px color-mix(in oklab, var(--c) 60%, transparent));
-}
-
-/* ---------- sizes ---------- */
-@container (max-width: 175px) { .rq-arch { --art: 64px; } }
-@container (max-width: 112px) {
-  .rq-arch { --art: 48px; }
-  .rq-name { font: 600 0.8125rem/1.3 var(--font-body); -webkit-font-smoothing: auto; }
-  .rq-holder { font-size: 0.75rem; }
-}
-/* phones: 2, 3, 3 and 2 niches, like an altar */
-@media (max-width: 600px) {
-  .rq { gap: 44px; }
-  .rq-case { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 10px; padding-top: 4px; }
-  .rq-slot { grid-column: span 2; }
-  .rq-slot:nth-child(1), .rq-slot:nth-child(9) { grid-column: 2 / span 2; }
-  .rq-niche { gap: 10px; }
-  .rq-plate { gap: 3px; }
-  .rq-move { grid-template-columns: 40px minmax(0, 1fr); padding: 10px 4px; }
-  .rq-move-t { grid-row: auto; }
-  .rq-move-w { grid-row: auto; grid-column: 2; }
-}
-/* the open relic becomes a sheet from the bottom */
-@media (max-width: 640px) {
-  .rq-dialog { width: 100%; max-height: 92dvh; margin: auto 0 0; }
-  .rq-d { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0; }
-  .rq-d-stage { padding: 40px 64px 20px; border-right: 0; border-bottom: 1px solid var(--edge-soft); }
-  .rq-d-art { width: min(100%, 140px); }
-  .rq-d-art .rq-arch { --art: 96px; }
-  .rq-d-info { padding: 22px 20px calc(28px + env(safe-area-inset-bottom, 0px)); gap: 14px; }
-  .rq-d-name { font-size: 24px; padding-right: 0; }
-  .rq-d-who { font-size: 16px; }
-  .rq-d-desc { font-size: 0.9375rem; }
-  .rq-d-close { top: 12px; right: 12px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .rq *, .rq *::before, .rq *::after, .rq-dialog *, .rq-dialog *::before, .rq-dialog *::after, .rq-dialog::backdrop { animation: none !important; }
-  .rq-float, .rq-float canvas, .rq-arch, .rq-d-btn { transition: none; }
-  .is-found:hover .rq-float canvas, .is-found:active .rq-arch { transform: none; }
+  .rq *, .rq *::before, .rq *::after { animation: none !important; }
+  .rq-slot { transform: none; will-change: auto; }
+  .rq-deal, .rq-tilt, .rq-card, .rq-float canvas, .rq-sock::after, .rq-nav { transition: none; }
+  .rq-stage { transition: none; }
 }
