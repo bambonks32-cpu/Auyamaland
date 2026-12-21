@@ -171,7 +171,8 @@
 .rq-sigil * { fill: none; stroke: color-mix(in oklab, var(--rq-smoke) 42%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
 /* a relic's silhouette cut out of the card inside the sigil's circle, drawn as the sigil is: the card's own black, a 1-pixel
    red rim (the old eye's lid), the light leaking round it */
-.rq-shape { position: absolute; left: 50%; top: 50%; z-index: 1; width: 24%; aspect-ratio: 1; translate: -50% -50%; animation: rq-float 6s ease-in-out var(--ph, 0s) infinite; }
+/* a fixed 64px: twice the 32px canvas, so its pixels land evenly on 1x, 2x and 3x screens (a share of the card drew uneven columns) */
+.rq-shape { position: absolute; left: 50%; top: 50%; z-index: 1; width: 64px; aspect-ratio: 1; translate: -50% -50%; animation: rq-float 6s ease-in-out var(--ph, 0s) infinite; }
 .rq-shape canvas {
   --rim-c: color-mix(in oklab, var(--blood) 62%, var(--rq-void));
   display: block; width: 100%; height: 100%; image-rendering: pixelated; opacity: .92;
@@ -202,7 +203,7 @@
   animation: rq-fall calc(var(--d) * 1.8) linear var(--dl) infinite;
 }
 
-/* the sealed card past the relics left (X while sealed): a shape of no relic (a horned demon's mask, slanted eyes cut through, fangs bared), nine
+/* the sealed card past the relics left (X while sealed): a shape of no relic (a horned demon's head), nine
    question marks for a name, darker and stronger than the rest, its own red light and rays, embers rising, the shape shuddering now and then, a red aura breathing round it in the middle */
 .rq-card.is-void .rq-back {
   --rim: color-mix(in oklab, var(--blood) 60%, var(--edge));
@@ -280,7 +281,7 @@
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .rq-sock canvas { width: min(32px, 94%); height: auto; aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 0 4px color-mix(in oklab, var(--c) 50%, transparent)); }
-.rq-sock .rq-shape { position: static; width: min(24px, 78%); translate: none; animation: none; }
+.rq-sock .rq-shape { position: static; width: 32px; max-width: 94%; translate: none; animation: none; }
 .rq-sock .rq-shape canvas { width: 100%; height: 100%; opacity: .85; filter: brightness(0) drop-shadow(1px 0 0 var(--rim-c)) drop-shadow(-1px 0 0 var(--rim-c)) drop-shadow(0 1px 0 var(--rim-c)) drop-shadow(0 -1px 0 var(--rim-c)); }
 .rq-sock.is-void .rq-shape canvas { opacity: 1; filter: brightness(0) drop-shadow(1px 0 0 var(--blood)) drop-shadow(-1px 0 0 var(--blood)) drop-shadow(0 1px 0 var(--blood)) drop-shadow(0 -1px 0 var(--blood)) drop-shadow(0 0 4px color-mix(in oklab, var(--blood) 60%, transparent)); }
 .rq-sock::after { content: ""; position: absolute; inset: -3px; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 2px var(--gold); opacity: 0; scale: .8; transition: opacity var(--t-fast) var(--ease-out), scale var(--t) var(--ease-spring); }
