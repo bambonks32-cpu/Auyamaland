@@ -260,6 +260,14 @@
   #mapa .mapx { margin-left: calc(-1 * var(--gutter-l)); margin-right: calc(-1 * var(--gutter-r)); }
   #mapa .mx-body { border-radius: 0; border-left: 0; border-right: 0; }
 }
+/* touch: every control at least 44px; the card's close keeps its place, only its reach grows */
+@media (max-width: 760px), (pointer: coarse) {
+  .mx-icon, .mx-north { width: 44px; height: 44px; }
+  .mx-btn.mx-layers-btn { height: 44px; left: 64px; }
+  .mx-layer, .mx-place, .mx-bio, .mx-legend summary { min-height: 44px; }
+  .mx-pop-x { width: 44px; height: 44px; margin: -6px; }
+  .mx-copy { height: 44px; }
+}
 
 /* ---------- fullscreen (the Fullscreen API, or a fixed layer where a phone has none) ---------- */
 .mapx.is-full { position: fixed; inset: 0; z-index: 2000; margin: 0 !important; background: var(--bg); }

@@ -317,8 +317,8 @@ window.MCMap = (function () {
       x.lineWidth = 3.5; x.strokeStyle = C.halo; x.globalAlpha = .9; x.strokeText(s, px, py); x.globalAlpha = 1; x.fillStyle = col; x.fillText(s, px, py); }
     /* coordinates along the top and left edges, like Chunkbase */
     function drawEdges(x) { const step = gridStep(80), [ax, az] = s2w(0, 0), [bx, bz] = s2w(W, H);
-      for (let v = Math.ceil(ax / step) * step; v <= bx; v += step) { const s = w2s(v, 0)[0]; if (s > (narrow ? 196 : 64) && s < W - 70) text(x, num(v), s + 4, 8, C.muted, 'left', 'top', 11); }
-      for (let v = Math.ceil(az / step) * step; v <= bz; v += step) { const s = w2s(0, v)[1]; if (s > 64 && s < H - 70) text(x, num(v), 8, s + 3, C.muted, 'left', 'top', 11); } }
+      for (let v = Math.ceil(ax / step) * step; v <= bx; v += step) { const s = w2s(v, 0)[0]; if (s > (narrow ? 196 : 64) && s < W - 70) text(x, num(v), s + 4, 8, C.muted, 'left', 'top', 12); }
+      for (let v = Math.ceil(az / step) * step; v <= bz; v += step) { const s = w2s(0, v)[1]; if (s > 64 && s < H - 70) text(x, num(v), 8, s + 3, C.muted, 'left', 'top', 12); } }
 
     function drawBorder(x, B, t) {
       const sq = (c, s) => { const [l, tp] = w2s(c.x - s / 2, c.z - s / 2), [r, b] = w2s(c.x + s / 2, c.z + s / 2); return [l, tp, r - l, b - tp]; };

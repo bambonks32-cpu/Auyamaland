@@ -85,7 +85,8 @@ Rules: sentence case everywhere (no all-caps labels, no eyebrow text over headin
 - Content width `--wrap` 1120px, gutters 16px (safe areas included). Sections 128px apart on desktop, 96px on phones (`main` is a one-column grid, `minmax(0, 1fr)`, so nothing wide can push the page past the screen).
 - The hero is the sky canvas, full width, about 88% of the first screen: logo, then the state sign (word, when, countdown), then the actions. Everything centred there; everything else starts-aligned.
 - Sticky top bar 60px (56px phones) with `backdrop-filter`; sections carry `scroll-margin-top`, `html` the same `scroll-padding-top`.
-- Breakpoints: 980px (two columns become one), 760px (phone: menu button, smaller pixel sizes), 420px.
+- Breakpoints: 980px (two columns become one, the bar's links fold into the menu button), 760px (phone: smaller pixel sizes), 420px.
+- Phones first: most players read the site on a phone, so design each part at 360px before widening it (new rules as `min-width` layers). Under 760px or on any touch screen (`pointer: coarse`) every control is at least 44px; text never under 12px, inputs 16px; nothing wider than the screen (`main` clips glows with `overflow-x: clip`).
 
 ## 7. Do
 
