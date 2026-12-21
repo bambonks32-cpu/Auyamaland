@@ -202,7 +202,7 @@
   animation: rq-fall calc(var(--d) * 1.8) linear var(--dl) infinite;
 }
 
-/* the sealed card past the relics left (X while sealed): a shape of no relic (a spiked shard with an eye cut through it), nine
+/* the sealed card past the relics left (X while sealed): a shape of no relic (a tall crystal shard cracked through, two splinters off it), nine
    question marks for a name, darker and stronger than the rest, its own red light and rays, embers rising, the shape shuddering now and then, a red aura breathing round it in the middle */
 .rq-card.is-void .rq-back {
   --rim: color-mix(in oklab, var(--blood) 60%, var(--edge));

@@ -149,9 +149,9 @@
     '</svg>';
   const SHAPE = '<span class="rq-shape"></span>';
   /* the silhouette, the black shape of the relic's own texture */
-  /* the card past the relics left gets a shape of no relic in the game, pixel by pixel: a spiked shard with an eye cut
-     through it, a slit pupil floating in the hole */
-  const VOID = ['', '.......##', '..#....##....#', '..##..####..##', '...##########', '..############', '..#####..#####', '.####..##..####', '.###...##...###', '.####..##..####', '..#####..#####', '..############', '...##########', '....########', '.....######', '......####'];
+  /* the card past the relics left gets a shape of no relic in the game, pixel by pixel: a tall crystal shard leaning, cracked
+     through on a slant, two splinters off it */
+  const VOID = ['........#', '.......##', '.......###', '......####', '..#...#####', '.##..######', '.....##.####', '.....###.###', '....#####.##..##', '....######.#...#', '.....######', '.....#####', '......####', '......###', '.......##', '.......#'];
   /* a silhouette is centred by what it draws, not by its 16x16 square (a texture's drawing sits off its middle): its first
      frame cut to its opaque pixels and laid in the middle of a canvas at twice its size, so every shape keeps one scale */
   function centred(c, src, w) {
