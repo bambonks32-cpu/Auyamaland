@@ -100,14 +100,12 @@
     slots = [];
     for (let k = 1; k <= n; k++) { const s = by[k]; slots.push(s && s.discovered && s.relic ? s : { slot: k, discovered: false }); }
     /* every sealed card shows the silhouette of a relic nobody has found yet, dealt at random once a visit (never the slot's
-       own: the board doesn't say it), a shape repeated where there are more sealed cards than relics left; a found card's
-       back shows its own */
+       own: the board doesn't say it); the sealed cards beyond the relics left (the last-numbered: X while it is sealed) show a
+       question mark; a found card's back shows its own */
     const ids = Object.keys(U.RELIC), gone = new Set(slots.filter(s => s.discovered).map(s => s.relic)), deal = rnd(SEED + gone.size * 31);
     const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(deal() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    let left = ids.filter(id => !gone.has(id)); if (!left.length) left = ids.slice();
-    const sealed = slots.filter(s => !s.discovered), shapes = mix(left.slice());
-    while (shapes.length < sealed.length) shapes.push(left[Math.floor(deal() * left.length)]);
-    mix(shapes.slice(0, sealed.length)).forEach((id, k) => { sealed[k].shape = id; });
+    const left = mix(ids.filter(id => !gone.has(id))), sealed = slots.filter(s => !s.discovered);
+    sealed.forEach((s, k) => { s.shape = k < left.length ? left[k] : '?'; });
     slots.forEach(s => { if (s.discovered) s.shape = s.relic; });
 
     const keep = act >= 0 && cards[act] ? cards[act].s.slot : null;
@@ -151,16 +149,23 @@
     '</svg>';
   const SHAPE = '<span class="rq-shape"></span>';
   /* the silhouette, the black shape of the relic's own texture */
-  function shape(el, id) { const def = U.RELIC[id]; if (!el || !def) return; const im = U.animTex(def.a, id); im.setAttribute('aria-hidden', 'true'); el.appendChild(im); }
+  /* three question marks in an arc, pixel by pixel, for the card past the relics left */
+  const ASK = ['.####.', '##..##', '##..##', '...##.', '..##..', '..##..', '', '..##..', '..##..'];
+  function shape(el, id) { if (!el) return;
+    if (id === '?') { const c = h('canvas'), x = c.getContext('2d'); c.width = 24; c.height = 12; c.setAttribute('aria-hidden', 'true'); x.fillStyle = '#fff';
+      [[0, 2], [9, 0], [18, 2]].forEach(([ox, oy]) => ASK.forEach((row, y) => [...row].forEach((p, xx) => { if (p === '#') x.fillRect(ox + xx, oy + y, 1, 1); })));
+      el.appendChild(c); return; }
+    const def = U.RELIC[id]; if (!def) return; const im = U.animTex(def.a, id); im.setAttribute('aria-hidden', 'true'); el.appendChild(im); }
   function back(s) {
+    const dark = s.shape === '?';
     return '<span class="rq-face rq-back" aria-hidden="true"><span class="rq-num">' + num(s.slot) + '</span>' +
-      '<span class="rq-seal"><span class="rq-ring"></span><span class="rq-leak"></span>' + SIGIL + SHAPE + '</span>' +
-      '<span class="rq-smoke"></span>' + motes(s.slot + 101, 5, 'rq-ash') +
-      '<span class="rq-plate"><span class="rq-name">Sin descubrir</span></span><span class="rq-shade"></span></span>';
+      '<span class="rq-seal">' + (dark ? '<span class="rq-vrays"></span>' : '') + '<span class="rq-ring"></span><span class="rq-leak"></span>' + SIGIL + SHAPE + '</span>' +
+      '<span class="rq-smoke"></span>' + motes(s.slot + 101, dark ? 9 : 5, 'rq-ash') + (dark ? motes(s.slot + 303, 16, 'rq-embers') : '') +
+      '<span class="rq-plate"><span class="rq-name">' + (dark ? '???' : 'Sin descubrir') + '</span></span><span class="rq-shade"></span></span>';
   }
 
   function card(s, i, o, k) {
-    const li = h('li', 'rq-slot'), deal = h('div', 'rq-deal'), tilt = h('div', 'rq-tilt'), b = h('button', 'rq-card ' + (s.discovered ? 'is-found' : 'is-veiled'));
+    const li = h('li', 'rq-slot'), deal = h('div', 'rq-deal'), tilt = h('div', 'rq-tilt'), b = h('button', 'rq-card ' + (s.discovered ? 'is-found' : 'is-veiled') + (s.shape === '?' ? ' is-void' : ''));
     b.type = 'button'; li.style.setProperty('--k', Math.min(k, 6)); li.style.setProperty('--rz', ((i % 2 ? 1 : -1) * (3 + (i * 7) % 5)) + 'deg');
     b.style.setProperty('--o', Math.max(0, o)); b.style.setProperty('--ph', '-' + ((s.slot * 1.37) % 7).toFixed(2) + 's');
     b.innerHTML = back(s);
@@ -189,7 +194,7 @@
   }
 
   function sock(s, i) {
-    const b = h('button', 'rq-sock' + (s.discovered ? ' is-found' : '')); b.type = 'button';
+    const b = h('button', 'rq-sock' + (s.discovered ? ' is-found' : '') + (s.shape === '?' ? ' is-void' : '')); b.type = 'button';
     b.setAttribute('aria-label', 'Reliquia ' + num(s.slot) + (s.discovered ? ': ' + s.name : ': sin descubrir'));
     if (s.discovered) { const def = defOf(s.relic), im = U.animTex(def.a, s.relic); im.setAttribute('aria-hidden', 'true'); b.style.setProperty('--c', def.g); b.appendChild(im); }
     else { b.insertAdjacentHTML('beforeend', SHAPE); shape(b.lastChild, s.shape); }
@@ -258,11 +263,11 @@
   const when = c => [c.day != null ? 'Día ' + esc(String(c.day)) : '', esc(c.time || '')].filter(Boolean).join(', ');
   let capFor = '';
   function reading(s) {
-    const key = s.discovered ? [s.slot, s.relic, holderOf(s), (s.custody || []).length, s.last_equipped].join('|') : 'veiled';
+    const key = s.discovered ? [s.slot, s.relic, holderOf(s), (s.custody || []).length, s.last_equipped].join('|') : s.shape === '?' ? 'void' : 'veiled';
     if (key === capFor) return; capFor = key;
     if (!s.discovered) {
       cap.style.removeProperty('--c');
-      cap.innerHTML = '<h3 class="rq-cap-name is-veiled">Sin descubrir</h3><p class="rq-cap-desc">Sellada. Nadie la ha equipado todavía.</p>';
+      cap.innerHTML = '<h3 class="rq-cap-name is-veiled">' + (s.shape === '?' ? '???' : 'Sin descubrir') + '</h3><p class="rq-cap-desc">Sellada. Nadie la ha equipado todavía.</p>';
     } else {
       const def = defOf(s.relic), who = holderOf(s), desc = (T.reliquias || {})[s.relic] || '', chain = s.custody || [];
       cap.style.setProperty('--c', def.g);

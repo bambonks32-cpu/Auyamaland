@@ -169,16 +169,18 @@
 .rq-seal .rq-ring { --c: var(--rq-smoke); top: 50%; width: 100%; opacity: .2; animation-duration: 110s; animation-direction: reverse; }
 .rq-sigil { position: absolute; inset: 14%; width: 72%; height: 72%; overflow: visible; }
 .rq-sigil * { fill: none; stroke: color-mix(in oklab, var(--rq-smoke) 42%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
-/* a relic's black silhouette in the middle, floating, backlit by the red light leaking round it */
-.rq-shape { position: absolute; left: 50%; top: 50%; z-index: 1; width: 34%; aspect-ratio: 1; translate: -50% -50%; animation: rq-float 6s ease-in-out var(--ph, 0s) infinite; }
+/* a relic's silhouette cut out of the card inside the sigil's circle, drawn as the sigil is: the card's own black, a 1-pixel
+   red rim (the old eye's lid), the light leaking round it */
+.rq-shape { position: absolute; left: 50%; top: 50%; z-index: 1; width: 24%; aspect-ratio: 1; translate: -50% -50%; animation: rq-float 6s ease-in-out var(--ph, 0s) infinite; }
 .rq-shape canvas {
-  display: block; width: 100%; height: 100%; image-rendering: pixelated;
-  filter: brightness(0) drop-shadow(0 0 1px color-mix(in oklab, var(--blood) 95%, white 5%)) drop-shadow(0 0 1px color-mix(in oklab, var(--blood) 80%, transparent)) drop-shadow(0 0 12px color-mix(in oklab, var(--blood) 60%, transparent));
+  --rim-c: color-mix(in oklab, var(--blood) 62%, var(--rq-void));
+  display: block; width: 100%; height: 100%; image-rendering: pixelated; opacity: .92;
+  filter: brightness(0) drop-shadow(1px 0 0 var(--rim-c)) drop-shadow(-1px 0 0 var(--rim-c)) drop-shadow(0 1px 0 var(--rim-c)) drop-shadow(0 -1px 0 var(--rim-c));
 }
 /* light leaking round the silhouette, breathing */
 .rq-leak {
-  position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--blood) 75%, transparent), transparent);
+  position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--blood) 45%, transparent), transparent);
   animation: rq-leak 4.5s ease-in-out var(--ph, 0s) infinite;
 }
 .rq-smoke { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .8; }
@@ -200,6 +202,41 @@
   animation: rq-fall calc(var(--d) * 1.8) linear var(--dl) infinite;
 }
 
+/* the sealed card past the relics left (X while sealed): three question marks, darker and stronger than the rest, its own red
+   light and rays, embers rising, the marks shuddering now and then, a red aura breathing round it in the middle */
+.rq-card.is-void .rq-back {
+  --rim: color-mix(in oklab, var(--blood) 60%, var(--edge));
+  --face-sh: inset 0 0 0 1px var(--rim), inset 0 0 0 6px #040101, inset 0 0 0 7px color-mix(in oklab, var(--blood) 40%, transparent), inset 0 0 44px 8px color-mix(in oklab, var(--crimson) 32%, transparent), 0 26px 40px -22px black;
+  background:
+    radial-gradient(46% 30% at 50% 50%, color-mix(in oklab, var(--crimson) 36%, transparent), transparent 72%),
+    radial-gradient(80% 42% at 50% 108%, color-mix(in oklab, var(--crimson) 52%, transparent), transparent 76%),
+    #040101;
+}
+.is-void .rq-num { color: color-mix(in oklab, var(--blood) 70%, var(--faint)); }
+.is-void .rq-name { color: var(--blood); letter-spacing: 4px; }
+.is-void .rq-smoke { opacity: 1; }
+.is-void .rq-sigil * { stroke: color-mix(in oklab, var(--blood) 50%, transparent); }
+.is-void .rq-seal .rq-ring { --c: var(--blood); opacity: .5; animation-duration: 36s; }
+.is-void .rq-leak { width: 64%; height: 64%; background: radial-gradient(closest-side, color-mix(in oklab, var(--blood) 70%, transparent), transparent); animation-duration: 2.6s; }
+.is-void .rq-shape { width: 46%; aspect-ratio: 2; animation: rq-quake 5s linear var(--ph, 0s) infinite; }
+.is-void .rq-shape canvas {
+  --rim-c: var(--blood); opacity: 1;
+  filter: brightness(0) drop-shadow(1px 0 0 var(--rim-c)) drop-shadow(-1px 0 0 var(--rim-c)) drop-shadow(0 1px 0 var(--rim-c)) drop-shadow(0 -1px 0 var(--rim-c)) drop-shadow(0 0 9px color-mix(in oklab, var(--blood) 75%, transparent));
+}
+.rq-vrays {
+  position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; translate: -50% -50%; opacity: .55; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--blood) 36%, transparent) 0deg 4deg, transparent 4deg 22deg);
+  -webkit-mask: radial-gradient(closest-side, black 8%, transparent 60%); mask: radial-gradient(closest-side, black 8%, transparent 60%);
+  animation: rq-spin 90s linear infinite reverse;
+}
+.rq-embers { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.rq-embers i {
+  position: absolute; left: var(--x); bottom: 3%; width: var(--s); height: var(--s); opacity: 0;
+  background: var(--blood); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--blood) 70%, transparent);
+  animation: rq-ember calc(var(--d) * .9) linear var(--dl) infinite;
+}
+.rq-slot.is-active .is-void .rq-back { animation: rq-throb 3.2s ease-in-out infinite; }
+
 /* the middle card: awake */
 .rq-slot.is-active .rq-ring { opacity: .8; }
 .rq-slot.is-active .is-found .rq-front { --rim: color-mix(in oklab, var(--c) 70%, var(--gold)); }
@@ -217,7 +254,7 @@
 
 /* the loops stop while the altar is off screen, and on every card but the middle one */
 .rq-stage.is-away *, .rq-stage.is-away *::before, .rq-stage.is-away *::after { animation-play-state: paused !important; }
-.rq-slot:not(.is-active) :is(.rq-rays, .rq-ring, .rq-pool, .rq-float, .rq-motes i, .rq-ash i, .rq-leak, .rq-shape),
+.rq-slot:not(.is-active) :is(.rq-rays, .rq-ring, .rq-pool, .rq-float, .rq-motes i, .rq-ash i, .rq-leak, .rq-shape, .rq-vrays, .rq-embers i),
 .rq-slot:not(.is-active) .rq-smoke::before, .rq-slot:not(.is-active) .rq-smoke::after { animation-play-state: paused; }
 
 /* ---------- the arrows (wider screens) and the hotbar ---------- */
@@ -244,7 +281,9 @@
 }
 .rq-sock canvas { width: min(32px, 94%); height: auto; aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 0 4px color-mix(in oklab, var(--c) 50%, transparent)); }
 .rq-sock .rq-shape { position: static; width: min(24px, 78%); translate: none; animation: none; }
-.rq-sock .rq-shape canvas { filter: brightness(0) drop-shadow(0 0 1px color-mix(in oklab, var(--blood) 85%, transparent)) drop-shadow(0 0 3px color-mix(in oklab, var(--blood) 45%, transparent)); }
+.rq-sock .rq-shape canvas { width: 100%; height: 100%; opacity: .85; filter: brightness(0) drop-shadow(1px 0 0 var(--rim-c)) drop-shadow(-1px 0 0 var(--rim-c)) drop-shadow(0 1px 0 var(--rim-c)) drop-shadow(0 -1px 0 var(--rim-c)); }
+.rq-sock.is-void .rq-shape { width: min(30px, 96%); aspect-ratio: 2; }
+.rq-sock.is-void .rq-shape canvas { opacity: 1; filter: brightness(0) drop-shadow(1px 0 0 var(--blood)) drop-shadow(-1px 0 0 var(--blood)) drop-shadow(0 1px 0 var(--blood)) drop-shadow(0 -1px 0 var(--blood)) drop-shadow(0 0 4px color-mix(in oklab, var(--blood) 60%, transparent)); }
 .rq-sock::after { content: ""; position: absolute; inset: -3px; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 2px var(--gold); opacity: 0; scale: .8; transition: opacity var(--t-fast) var(--ease-out), scale var(--t) var(--ease-spring); }
 .rq-sock.is-on::after { opacity: 1; scale: 1; }
 .rq-sock:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; z-index: 2; }
@@ -333,6 +372,8 @@
 @keyframes rq-flare { 0% { transform: scale(.25); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes rq-leap { 0% { transform: none; } 35% { transform: translateY(-16px) scale(1.18); } 100% { transform: none; } }
 @keyframes rq-shake { 0%, 100% { rotate: 0deg; } 20% { rotate: -2.5deg; } 40% { rotate: 2deg; } 60% { rotate: -1.2deg; } 80% { rotate: .6deg; } }
+@keyframes rq-quake { 0%, 86%, 100% { transform: none; } 88% { transform: translate(-2px, 1px); } 90% { transform: translate(2px, -1px); } 92% { transform: translate(-1px, -1px); } 94% { transform: translate(2px, 1px); } 96% { transform: translate(-1px, 0); } }
+@keyframes rq-throb { 0%, 100% { box-shadow: var(--face-sh), 0 0 18px -6px color-mix(in oklab, var(--blood) 40%, transparent); } 50% { box-shadow: var(--face-sh), 0 0 34px 2px color-mix(in oklab, var(--blood) 62%, transparent); } }
 @keyframes rq-in { from { opacity: 0; transform: translateY(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
