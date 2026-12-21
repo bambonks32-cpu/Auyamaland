@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="relics.css">
 </head>
 <body>
 <header class="bar">
@@ -62,11 +63,8 @@
   </section>
 
   <section id="reliquias" class="wrap">
-    <div class="sec-head"><div class="t"><div class="row"><h2>Reliquias</h2><span class="count" id="relic-count">0 / 10</span></div><p class="muted">Se encienden cuando alguien las equipa por primera vez.</p></div></div>
-    <div class="relics">
-      <div class="relic-grid" id="relics"></div>
-      <div class="card ledger" id="ledger"></div>
-    </div>
+    <div class="sec-head"><div class="t"><h2>Reliquias</h2><p class="muted">Se encienden cuando alguien las equipa por primera vez.<span id="relic-hint"></span></p></div><p class="rq-count" id="relic-count"></p></div>
+    <div id="relics"></div>
   </section>
 
   <section id="mapa" class="wrap">
@@ -117,6 +115,7 @@
 <script src="mcmap.js"></script>
 <script src="ui.js"></script>
 <script src="demo.js"></script>
+<script src="relics.js"></script>
 <script src="app.js"></script>
 <script src="tune.js"></script>
 </body>
