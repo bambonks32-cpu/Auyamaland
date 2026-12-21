@@ -102,36 +102,9 @@
     if (s.discord) $('#discord').href = s.discord; }
   async function loadStatus() { const r = await publicDoc('status'); if (r) { S.status = r.data; S.statusAt = r.updated_at; } loaded = true; renderState(); }
 
-  /* ---------- relics ---------- */
-  let picked = null;
-  function renderRelics() { const grid = $('#relics'), by = {}; grid.innerHTML = ''; ((S.board && S.board.slots) || []).forEach(s => by[s.slot] = s);
-    let found = 0;
-    U.SLOTS.forEach((rid, i) => { const s = by[i + 1] || { slot: i + 1, discovered: false }, b = h('button', 'relic'); b.type = 'button'; const art = h('span', 'art'); b.appendChild(art);
-      if (s.discovered && rid) { found++; const def = U.RELIC[rid], im = U.animTex(def.a, rid); art.appendChild(im); b.classList.add('found'); b.style.setProperty('--glow', def.g);
-        b.insertAdjacentHTML('beforeend', '<span class="nm">' + esc(s.name) + '</span><span class="who">' + esc(s.holder ? s.holder.name : '') + '</span>');
-        const desc = (T.reliquias || {})[rid]; if (desc) { b.dataset.tip = esc(s.name) + '|' + esc(desc); b.dataset.tc = 'var(--gold)'; }
-        b.onmouseenter = () => im.set(def.b.concat(def.a)); b.onmouseleave = () => im.set(def.a);
-        b.onclick = () => { picked = picked === rid ? null : rid; renderLedger(); grid.querySelectorAll('.relic').forEach(o => o.classList.toggle('sel', o === b && picked === rid)); };
-        if (picked === rid) b.classList.add('sel'); }
-      else { b.classList.add('hidden-r'); b.disabled = true; if (rid) art.appendChild(U.silhouette(rid)); else art.innerHTML = '<span class="meta" style="font-size:28px">?</span>';
-        b.insertAdjacentHTML('beforeend', '<span class="nm">Sin descubrir</span><span class="who">&nbsp;</span>'); }
-      grid.appendChild(b); });
-    $('#relic-count').textContent = found + ' / 10'; renderLedger(); fitLedger(); }
-  /* the ledger is as tall as the relic cards beside it, whatever its length */
-  function fitLedger() { const l = $('#ledger'); l.style.setProperty('--h', innerWidth > 980 ? $('#relics').offsetHeight + 'px' : '340px'); }
-  addEventListener('resize', fitLedger);
-  function renderLedger() { const el = $('#ledger'), slots = ((S.board && S.board.slots) || []).filter(s => s.discovered);
-    const s = picked && slots.find(x => x.relic === picked);
-    if (s) { el.innerHTML = '<div class="head"><h3>' + esc(s.name) + '</h3><button class="btn sm" type="button" id="ledger-all">Todas</button></div><ol></ol>';
-      $('#ledger-all').onclick = () => { picked = null; renderRelics(); };
-      const ol = el.querySelector('ol'); (s.custody || []).slice().reverse().forEach(c => ol.insertAdjacentHTML('beforeend', '<li><span>' + esc(c.name) + ' ' + esc(U.verb(c)) + '</span><span class="meta">Día ' + c.day + ' · ' + esc(c.time) + '</span></li>')); return; }
-    el.innerHTML = '<div class="head"><h3>Últimos movimientos</h3></div><ol></ol>'; const ol = el.querySelector('ol');
-    const all = []; slots.forEach(x => (x.custody || []).forEach(c => { const [hh, mm] = hm(c.time); all.push({ c, r: x.name, k: c.day * 1440 + ((hh + 5) % 24) * 60 + mm }); }));
-    all.sort((a, b) => b.k - a.k);
-    if (!all.length) ol.innerHTML = '<li class="none">Nadie ha equipado una reliquia todavía.</li>';
-    all.slice(0, 30).forEach(({ c, r }) => ol.insertAdjacentHTML('beforeend', '<li><span><b class="glow" style="font-weight:600;color:var(--gold)">' + esc(r) + '</b> · ' + esc(c.name) + ' ' + esc(U.verb(c)) + '</span><span class="meta">Día ' + c.day + ' · ' + esc(c.time) + '</span></li>')); }
-  async function loadBoard() { const r = await publicDoc('board'); if (!r) { if (!S.board) $('#relics').innerHTML = '<p class="empty">El tablero todavía no se ha publicado.</p>'; return; }
-    if (r.updated_at === S.boardAt && S.board) return; S.board = r.data; S.boardAt = r.updated_at; renderRelics(); }
+  /* ---------- relics: relics.js draws the board ---------- */
+  async function loadBoard() { const r = await publicDoc('board'); if (!r) { if (!S.board) Relics.render(null); return; }
+    if (r.updated_at === S.boardAt && S.board) return; S.board = r.data; S.boardAt = r.updated_at; Relics.render(S.board, { relDay, t12 }); }
 
   /* ---------- the map ---------- */
   const cv = $('#map'); let marks = [];
@@ -415,7 +388,7 @@
       (s.mod_version ? '<span>Versión ' + esc(s.mod_version) + '</span>' : '') + '</div>'; }
 
   /* the light/dark switch: canvases that read colours draw again */
-  document.addEventListener('auy:theme', () => { drawMap(); if (S.board) renderRelics(); renderAv(); if (signedIn()) renderSombra(); });
+  document.addEventListener('auy:theme', () => { drawMap(); renderAv(); if (signedIn()) renderSombra(); });
   /* for the other scripts (relics.js, map work): the client, the state and the session */
   window.AUY = { sb, demo: DEMO, S, session: () => S.session, signedIn };
 
