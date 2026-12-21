@@ -1,8 +1,10 @@
-/* Auyamaland: death notices. A signed-in player turns them on for this device: the browser asks for permission,
-   sw.js is registered, the browser subscribes with the server's public VAPID key (config.js) and the subscription is
-   saved in Supabase's push_subscriptions (user_id, endpoint, p256dh, auth; each player sees only their own rows).
-   Turning it off, or signing out, deletes the row and unsubscribes. iPhones get notices only from the site added to
-   the home screen, so there the switch explains that instead.
+/* Auyamaland: death notices (docs/website-contract.md, 8). A signed-in player turns them on for this browser: the
+   browser asks for permission, sw.js is registered, the browser subscribes with the server's public VAPID key
+   (config.js) and supabase.rpc('push_subscribe') files this browser under the signed-in player (taking it over from
+   any account that had it before; never written to push_subscriptions directly). It is on while this browser's
+   subscription is among the player's own rows; each signed-in visit calls push_subscribe again so a renewed
+   subscription is kept. Turning it off, or signing out, deletes the row and unsubscribes. iPhones get notices only
+   from the site added to the home screen, so there the switch explains that instead.
    app.js calls Push.mount(element, { sb, session, demo }) and Push.forget() before signing out. */
 (function () {
   const C = window.AUY_CONFIG || {}, KEY = C.vapid_public_key || window.VAPID_PUBLIC_KEY || '';
@@ -17,35 +19,55 @@
   async function sub() { if (!can) return null; const r = await reg(); return r ? r.pushManager.getSubscription() : null; }
   const user = () => { const s = ctx && ctx.session && ctx.session(); return s && s.user ? s.user : null; };
 
+  /* which player this browser's subscription was turned on for, so a visit by another player never takes it over */
+  const OWNER = 'auy-push-user';
+  const mark = id => { try { if (id) localStorage.setItem(OWNER, id); else localStorage.removeItem(OWNER); } catch (e) {} };
+  const marked = () => { try { return localStorage.getItem(OWNER); } catch (e) { return null; } };
+  /* files this browser under the signed-in player; the errors are the contract's */
+  async function save(s) { const j = s.toJSON(), k = j.keys || {};
+    const { error } = await ctx.sb.rpc('push_subscribe', { p_endpoint: s.endpoint, p_p256dh: k.p256dh, p_auth: k.auth });
+    if (error) throw new Error(/not signed in/i.test(error.message || '') ? 'signed-out' : /bad push subscription/i.test(error.message || '') ? 'bad' : 'save'); }
+  /* the player's own browsers: is this one of them? */
+  async function mine(s) { const { data, error } = await ctx.sb.from('push_subscriptions').select('endpoint'); if (error) return null;
+    return (data || []).some(r => r.endpoint === s.endpoint); }
+
   async function enable() {
     if (ctx.demo) { demoOn = true; return; }
+    const u = user(); if (!u) throw new Error('signed-out');
+    /* asked first, straight from the click: some browsers refuse a request that comes after other waiting */
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') throw new Error(perm === 'denied' ? 'denied' : 'dismissed');
     const r = await navigator.serviceWorker.register('sw.js', { scope: './' }); await navigator.serviceWorker.ready;
     let s = await r.pushManager.getSubscription();
     if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(KEY) });
-    const j = s.toJSON(), u = user(); if (!u) throw new Error('signed-out');
-    const { error } = await ctx.sb.from('push_subscriptions').upsert({ user_id: u.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: 'endpoint' });
-    if (error) { await s.unsubscribe().catch(() => {}); throw new Error('save'); } }
+    try { await save(s); } catch (err) { await s.unsubscribe().catch(() => {}); throw err; }
+    mark(u.id); }
   async function disable() {
     if (ctx.demo) { demoOn = false; return; }
-    const s = await sub(); if (!s) return;
+    const s = await sub(); if (!s) { mark(null); return; }
     const { error } = await ctx.sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint);
     if (error) throw new Error('save');
-    await s.unsubscribe(); }
-  /* before signing out: this device stops getting that player's notices */
-  async function forget() { demoOn = false; on = false;
-    try { const s = await sub(); if (!s) return; if (ctx && ctx.sb && !ctx.demo) await ctx.sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); } catch (e) {} }
+    await s.unsubscribe(); mark(null); }
+  /* before signing out: this browser stops getting that player's notices */
+  async function forget() { demoOn = false; on = false; renewed = null;
+    try { const s = await sub(); if (!s) return; if (ctx && ctx.sb && !ctx.demo) await ctx.sb.from('push_subscriptions').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); } catch (e) {}
+    mark(null); }
 
+  /* on while this browser's subscription is the player's; once a visit, push_subscribe again so a renewed one is kept */
+  let renewed = null;
   async function refresh() { if (!ctx) return;
     if (ctx.demo) on = demoOn;
-    else { const s = await sub().catch(() => null); on = !!s && Notification.permission === 'granted'; }
+    else { const u = user(), s = u && Notification.permission === 'granted' ? await sub().catch(() => null) : null; on = false;
+      if (u && s) { const own = await mine(s).catch(() => null);
+        if (own || marked() === u.id) { on = true;
+          if (renewed !== u.id) { renewed = u.id; try { await save(s); mark(u.id); } catch (e) { if (!own) on = false; } } } } }
     render(); }
 
   const MSG = {
     denied: 'Bloqueaste los avisos para esta página. Permítelos en los ajustes del navegador y vuelve a intentarlo.',
     dismissed: 'No se activó: el navegador no recibió permiso.',
     save: 'No se pudo guardar. Inténtalo de nuevo en un momento.',
+    bad: 'Este navegador no dio una dirección de avisos válida. Prueba en otro navegador.',
     'signed-out': 'Entra con tu cuenta para activarlo.' };
   function render() {
     const u = user();

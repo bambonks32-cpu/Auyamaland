@@ -5,7 +5,7 @@
   const DEMO = !C.supabase_anon_key, D = window.AUY_DEMO, TZ = C.time_zone || 'America/Caracas';
   let sb = null;
   if (!DEMO) { try { const m = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'); sb = m.createClient(C.supabase_url, C.supabase_anon_key); } catch (e) { console.error('Supabase no cargó', e); } }
-  const S = { status: null, statusAt: null, board: null, boardAt: '', live: null, liveAt: '', ench: null, mech: null, world: null,
+  const S = { status: null, statusAt: null, board: null, boardAt: '', live: null, liveAt: '', ench: null, mech: null,
     session: null, profile: null, player: null, settings: {}, admin: false, demoIn: true, skinV: 0 };
 
   /* ---------- time, in the season's clock ---------- */

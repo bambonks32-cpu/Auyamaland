@@ -1,14 +1,8 @@
 /* Auyamaland: the relic board (relics.js). Ten arched niches cut into the page. Inside a niche it is always night,
    in both looks: a found relic lights its niche from below in its own colour; an undiscovered slot is smoke and ash,
-   every one the same. Colours, radii, easing and durations are theme.css tokens (DESIGN.md); the fallbacks only
-   matter on a page without them. */
+   every one the same. Colours, radii, easing and durations are theme.css tokens (DESIGN.md). */
 
 #reliquias, .rq-dialog {
-  --rq-ease: var(--ease-out, cubic-bezier(.16, 1, .3, 1));
-  --rq-press: var(--ease-spring, cubic-bezier(.34, 1.4, .64, 1));
-  --rq-fast: var(--t-fast, 140ms);
-  --rq-t: var(--t, 280ms);
-  --rq-crimson: var(--crimson, oklch(0.46 0.18 27));
   /* the inside of a niche */
   --rq-void: color-mix(in oklab, var(--bg) 46%, black);
   --rq-void-2: color-mix(in oklab, var(--bg) 80%, black);
@@ -38,7 +32,7 @@
 /* a red haze behind the arches that thickens as relics wake */
 .rq-case::before {
   content: ""; position: absolute; inset: -14% -8% -6%; z-index: -1; pointer-events: none;
-  background: radial-gradient(58% 52% at 50% 44%, color-mix(in oklab, var(--rq-crimson) calc(7% + var(--found) * 26%), transparent), transparent 72%);
+  background: radial-gradient(58% 52% at 50% 44%, color-mix(in oklab, var(--crimson) calc(7% + var(--found) * 26%), transparent), transparent 72%);
 }
 [data-theme="light"] .rq-case::before { opacity: .55; }
 
@@ -54,9 +48,9 @@ button.rq-niche { cursor: pointer; }
 .rq-arch {
   --art: 96px;
   position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate; container-type: inline-size;
-  border-radius: 999px 999px var(--r-xs, 3px) var(--r-xs, 3px);
+  border-radius: 999px 999px var(--r-xs) var(--r-xs);
   background: radial-gradient(95% 55% at 50% 110%, var(--rq-void-2), transparent 72%), var(--rq-void);
-  transition: transform var(--rq-fast) var(--rq-press);
+  transition: transform var(--t-fast) var(--ease-spring);
 }
 /* the ledge the relic hangs over */
 .rq-arch::before {
@@ -68,7 +62,7 @@ button.rq-niche { cursor: pointer; }
 .rq-arch::after {
   content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--rq-rim), inset 0 30px 34px -20px oklch(0 0 0 / .9), inset 0 0 44px oklch(0 0 0 / .5);
-  transition: box-shadow var(--rq-t) var(--rq-ease);
+  transition: box-shadow var(--t) var(--ease-out);
 }
 
 /* a found relic */
@@ -79,7 +73,7 @@ button.rq-niche { cursor: pointer; }
   background:
     radial-gradient(62% 44% at 50% 96%, color-mix(in oklab, var(--c) 50%, transparent), transparent 76%),
     radial-gradient(46% 32% at 50% 50%, color-mix(in oklab, var(--c) 30%, transparent), transparent 72%);
-  transition: opacity var(--rq-t) var(--rq-ease);
+  transition: opacity var(--t) var(--ease-out);
 }
 .rq-pool {
   position: absolute; left: 50%; bottom: 8%; width: 58%; height: 9%; translate: -50% 0; border-radius: 50%;
@@ -89,13 +83,13 @@ button.rq-niche { cursor: pointer; }
 .rq-relic { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding-bottom: 12%; }
 .rq-float {
   display: block; translate: calc(var(--px, 0) * 5px) calc(var(--py, 0) * 3px);
-  transition: translate .6s var(--rq-ease);
+  transition: translate .6s var(--ease-out);
   animation: rq-float 7s ease-in-out var(--ph, 0s) infinite;
 }
 .rq-float canvas {
   display: block; width: var(--art); height: var(--art); image-rendering: pixelated;
   filter: drop-shadow(0 0 12px color-mix(in oklab, var(--c) 55%, transparent)) drop-shadow(0 0 2px color-mix(in oklab, var(--c) 80%, transparent));
-  transition: transform var(--rq-t) var(--rq-ease), filter var(--rq-t) var(--rq-ease);
+  transition: transform var(--t) var(--ease-out), filter var(--t) var(--ease-out);
 }
 .rq-motes, .rq-ash { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .rq-motes i {
@@ -106,9 +100,9 @@ button.rq-niche { cursor: pointer; }
 
 /* an undiscovered slot: smoke drifting in the dark, a little ash */
 .is-veiled .rq-arch {
-  background: radial-gradient(52% 18% at 50% 100%, color-mix(in oklab, var(--rq-crimson) 30%, transparent), transparent 80%), radial-gradient(95% 55% at 50% 110%, var(--rq-void-2), transparent 72%), var(--rq-void);
+  background: radial-gradient(52% 18% at 50% 100%, color-mix(in oklab, var(--crimson) 30%, transparent), transparent 80%), radial-gradient(95% 55% at 50% 110%, var(--rq-void-2), transparent 72%), var(--rq-void);
 }
-.rq-smoke { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 1.2s var(--rq-ease); opacity: .85; }
+.rq-smoke { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 1.2s var(--ease-out); opacity: .85; }
 .rq-smoke::before, .rq-smoke::after {
   content: ""; position: absolute; inset: -10% -70%;
   background:
@@ -131,7 +125,7 @@ button.rq-niche { cursor: pointer; }
 
 /* the plate under each niche */
 .rq-plate { display: grid; gap: 6px; justify-items: center; min-width: 0; padding: 0 2px; }
-.rq-name { font: 400 16px/1.25 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); text-wrap: balance; overflow-wrap: anywhere; transition: text-shadow var(--rq-t) var(--rq-ease); }
+.rq-name { font: 400 16px/1.25 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); text-wrap: balance; overflow-wrap: anywhere; transition: text-shadow var(--t) var(--ease-out); }
 .rq-holder { font: 500 0.875rem/1.35 var(--font-body); color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .is-veiled .rq-name { color: var(--faint); }
 
@@ -155,14 +149,14 @@ button.rq-niche { cursor: pointer; }
 .rq-case:not(.is-lit) .is-found .rq-light { opacity: 0; }
 .rq-case:not(.is-lit) .is-found .rq-relic { opacity: .3; filter: brightness(0); }
 .rq-case:not(.is-lit) .rq-smoke, .rq-case:not(.is-lit) .rq-ash { opacity: 0; }
-.rq-case.is-lit:not(.is-settled) .is-found .rq-light { animation: rq-ignite 1.3s var(--rq-ease) calc(var(--o) * 220ms + 150ms) both; }
-.rq-case.is-lit:not(.is-settled) .is-found .rq-relic { animation: rq-wake 1.4s var(--rq-ease) calc(var(--o) * 220ms + 250ms) both; }
+.rq-case.is-lit:not(.is-settled) .is-found .rq-light { animation: rq-ignite 1.3s var(--ease-out) calc(var(--o) * 220ms + 150ms) both; }
+.rq-case.is-lit:not(.is-settled) .is-found .rq-relic { animation: rq-wake 1.4s var(--ease-out) calc(var(--o) * 220ms + 250ms) both; }
 .rq-case.is-lit:not(.is-settled) .rq-smoke, .rq-case.is-lit:not(.is-settled) .rq-ash { animation: rq-fade 2.2s ease-out calc(var(--o) * 70ms) both; }
 /* a relic that changes hands while you watch */
 .rq-flare {
   position: absolute; inset: 0; z-index: 5; pointer-events: none;
   background: radial-gradient(circle at 50% 44%, transparent 0 26%, color-mix(in oklab, var(--c, var(--gold)) 80%, transparent) 30%, transparent 36%);
-  animation: rq-flare 1.8s var(--rq-ease) both;
+  animation: rq-flare 1.8s var(--ease-out) both;
 }
 /* the loops stop while the case is off screen */
 .rq-case.is-away *, .rq-case.is-away *::before, .rq-case.is-away *::after { animation-play-state: paused !important; }
@@ -184,13 +178,13 @@ button.rq-niche { cursor: pointer; }
 .rq-moves li { break-inside: avoid; border-top: 1px solid var(--edge-soft); }
 .rq-move {
   display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; width: 100%; margin: 0; padding: 10px 8px;
-  border: 0; border-radius: var(--r-sm, 6px); background: transparent; color: var(--muted); font: 400 0.875rem/1.45 var(--font-body); text-align: start;
-  cursor: pointer; transition: background-color var(--rq-fast) var(--rq-ease); -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); font: 400 0.875rem/1.45 var(--font-body); text-align: start;
+  cursor: pointer; transition: background-color var(--t-fast) var(--ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 @media (hover: hover) { .rq-move:hover { background: color-mix(in oklab, var(--panel-2) 70%, transparent); } }
 .rq-move:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .rq-mini {
-  grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-xs, 3px);
+  grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-xs);
   background: radial-gradient(circle at 50% 75%, color-mix(in oklab, var(--c) 34%, transparent), transparent 70%), var(--rq-void);
   box-shadow: inset 0 0 0 1px var(--rq-rim), inset 0 6px 10px oklch(0 0 0 / .5);
 }
@@ -208,13 +202,13 @@ html.rq-lock { overflow: hidden; padding-right: var(--rq-sbw, 0px); }
   margin: auto; padding: 0; border: 0; background: transparent; color: var(--text); overflow: visible;
 }
 .rq-dialog[open] { display: flex; }
-.rq-dialog::backdrop { background: var(--scrim, oklch(0.08 0.01 40 / .66)); backdrop-filter: blur(6px); animation: rq-fade .4s ease-out both; }
+.rq-dialog::backdrop { background: var(--scrim); backdrop-filter: blur(6px); animation: rq-fade .4s ease-out both; }
 .rq-dialog.is-closing::backdrop { animation: rq-fade-out .2s ease-out both; }
 @keyframes rq-fade-out { to { opacity: 0; } }
 .rq-d {
   position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, 5fr) minmax(0, 7fr);
-  background: var(--panel); border: 1px solid var(--edge); border-radius: var(--r-lg, 16px); overflow: hidden;
-  box-shadow: var(--sh-3, 0 32px 80px -20px oklch(0 0 0 / .85)), 0 0 140px -50px color-mix(in oklab, var(--c) 50%, transparent);
+  background: var(--panel); border: 1px solid var(--edge); border-radius: var(--r-lg); overflow: hidden;
+  box-shadow: var(--sh-3), 0 0 140px -50px color-mix(in oklab, var(--c) 50%, transparent);
 }
 .rq-d-stage {
   position: relative; display: grid; place-items: center; padding: 56px 48px; container-type: inline-size;
@@ -240,7 +234,7 @@ html.rq-lock { overflow: hidden; padding-right: var(--rq-sbw, 0px); }
 .rq-chain { list-style: none; margin: 0; padding: 0; }
 .rq-chain li {
   position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 12px; padding-bottom: 18px;
-  animation: rq-in .45s var(--rq-ease) calc(var(--k) * 50ms + 200ms) both;
+  animation: rq-in .45s var(--ease-out) calc(var(--k) * 50ms + 200ms) both;
 }
 .rq-chain li::before { content: ""; position: absolute; left: 11px; top: 20px; bottom: 2px; width: 2px; background: var(--edge); }
 .rq-chain li:last-child { padding-bottom: 0; }
@@ -259,9 +253,9 @@ html.rq-lock { overflow: hidden; padding-right: var(--rq-sbw, 0px); }
 
 .rq-d-btn {
   position: absolute; z-index: 6; display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
-  border: 1px solid var(--glass-edge, color-mix(in oklab, var(--text) 10%, transparent)); border-radius: var(--r-pill, 999px);
+  border: 1px solid var(--glass-edge); border-radius: var(--r-pill);
   background: color-mix(in oklab, var(--panel) 72%, transparent); color: var(--muted); cursor: pointer; backdrop-filter: blur(8px);
-  transition: color var(--rq-fast) var(--rq-ease), border-color var(--rq-fast) var(--rq-ease), scale var(--rq-fast) var(--rq-press);
+  transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), scale var(--t-fast) var(--ease-spring);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .rq-d-btn svg { width: 18px; height: 18px; }
@@ -301,7 +295,7 @@ html.rq-lock { overflow: hidden; padding-right: var(--rq-sbw, 0px); }
 /* the open relic becomes a sheet from the bottom */
 @media (max-width: 640px) {
   .rq-dialog { width: 100%; max-height: 92dvh; margin: auto 0 0; }
-  .rq-d { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border-radius: var(--r-lg, 16px) var(--r-lg, 16px) 0 0; border-bottom: 0; }
+  .rq-d { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0; }
   .rq-d-stage { padding: 40px 64px 20px; border-right: 0; border-bottom: 1px solid var(--edge-soft); }
   .rq-d-art { width: min(100%, 140px); }
   .rq-d-art .rq-arch { --art: 96px; }

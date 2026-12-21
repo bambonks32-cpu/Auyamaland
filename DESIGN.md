@@ -64,7 +64,7 @@ Rules: sentence case everywhere (no all-caps labels, no eyebrow text over headin
 - Durations: `--t-fast` 140ms (hover, press), `--t` 280ms (tabs, toggles, popovers), `--t-slow` 600ms (drawer, big state change), `--t-reveal` 900ms (scroll reveals).
 - Press: `scale(.96)` over `--t-fast`. Popovers enter from `scale(.97)` + 8px toward their trigger; panels from `.98`. Exits are shorter than enters.
 - Scroll reveals (`[data-reveal]`, fx.js adds `.in`): opacity, 12px rise, 4px blur, once. Lists stagger 40-60ms per item, capped.
-- Looping motion: the sky canvas (paused off-screen and under reduced motion), the sign's slow glow, the live dot. Nothing else loops.
+- Looping motion: the sky canvas, the sign's slow glow, the live dot, and the reliquary (a found relic floating over its pool of light with motes rising; smoke and ash drifting in an undiscovered niche: the section is meant to feel alive and watched), and an enchanted item's glint (the game's own, items.js). Every loop pauses while it is off screen (the reliquary's `.is-away`) or the tab is hidden, and stops under reduced motion. Nothing else loops.
 - `prefers-reduced-motion: reduce`: no movement, blur or loops; opacity fades only; tickers jump to their value.
 
 ## 5. Components
@@ -101,7 +101,7 @@ Rules: sentence case everywhere (no all-caps labels, no eyebrow text over headin
 - No all-caps labels, eyebrows over headings, "A · B · C" strings as decoration, or `→` on buttons.
 - No second filled button in a view, no Discord-blue fill.
 - No new hex in component CSS: add or reuse a token.
-- No `transition: all`, no animation that never ends except the three listed above.
+- No `transition: all`, no animation that never ends except the loops listed in 4.
 - No text over a busy image without a scrim; no pure #000 or #fff surfaces.
 - Never suggest what an undiscovered relic is or where hidden places are (the season's rules).
 
@@ -111,3 +111,6 @@ Rules: sentence case everywhere (no all-caps labels, no eyebrow text over headin
 - `app.js` exposes `window.AUY = { sb, demo, S, session(), signedIn() }` once it has started.
 - The look switch dispatches `auy:theme` on `document`; redraw canvases there. The hero is a dark island (`data-theme="dark"` on `#inicio`): it is night in both looks.
 - Cards that want the pointer lamp: give them `position: relative` and a `::before` reading `--mx`/`--my` (fx.js sets them on `.book`; widen its selector if needed).
+- `relics.js`: `Relics.render(board, { relDay, t12 })` from `app.js` whenever the board document changes, `Relics.render(null)` while it is unpublished. It draws with CSS and the relics' own textures only, so the look switch needs no redraw; inside a niche it is always night (`--rq-void`).
+- `mcmap.js`: `MCMap.mount(el, { texts })` gives `{ setData(live_map, updated_at), refresh() }`; it rereads its colours on `auy:theme`. Its canvas is night in both looks: the `--mx-*` colours in `map.css` keep the dark values; only the frame and side follow the theme. Biome names come from `textures/map/biomes.json` (its legend), then `textos.js` `T.biomas`.
+- `items.js`: `ITEMS.icon(id, { enchanted, tex, fallback })` draws an item as the game does (3D blocks, glint); `UI.slot()` uses it and falls back to the flat texture on `iconerror`.

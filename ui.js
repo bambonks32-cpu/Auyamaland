@@ -50,16 +50,6 @@
     dark_skull: { a: ['item/dark_skull'], b: ['item/dark_skull_offhand'], g: '#b30713' }, light_skull: { a: ['item/light_skull'], b: ['item/light_skull_offhand'], g: '#dc5d09' },
     second_life: { a: ['item/second_life'], b: ['item/second_life_offhand'], g: '#f6333a' }, berserker: { a: ['item/berserker_ready', 'item/berserker_oncooldown'], b: ['item/berserker_activated'], g: '#da2709' },
     blood_pact: { a: ['item/blood_pact'], b: ['item/blood_pact_offhand'], g: '#b30713' } };
-  /* the board's slot order (W/board.txt) */
-  const SLOTS = ['wanderer', 'stalker', 'devils_compass', 'disabler', 'dark_skull', 'light_skull', 'second_life', 'berserker', 'blood_pact', null];
-  /* the shape of an undiscovered relic, in the card's colours */
-  function silhouette(rid) { const cv = document.createElement('canvas'); cv.width = cv.height = 18; cv.className = 'px'; const def = RELIC[rid];
-    loadImg(def.a).then(im => { const src = im || (window.SPR ? Object.assign(new Image(), { src: SPR.url(rid) }) : null); if (!src) return;
-      const go = () => { const w = src.naturalWidth || 16, s = document.createElement('canvas'); s.width = s.height = 16; const sx = s.getContext('2d'); sx.drawImage(src, 0, 0, w, w, 0, 0, 16, 16);
-        const d = sx.getImageData(0, 0, 16, 16).data, x = cv.getContext('2d'), on = (i, j) => i >= 0 && j >= 0 && i < 16 && j < 16 && d[(j * 16 + i) * 4 + 3] > 40, fill = cssv('--bg') || '#15100c', line = cssv('--edge') || '#3a2a1f';
-        for (let j = -1; j < 17; j++) for (let i = -1; i < 17; i++) { if (on(i, j)) { x.fillStyle = fill; x.fillRect(i + 1, j + 1, 1, 1); } else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) { x.fillStyle = line; x.fillRect(i + 1, j + 1, 1, 1); } } };
-      src.complete && src.naturalWidth ? go() : (src.onload = go); }); return cv; }
-  const verb = c => c.action === 'found' ? 'la encontró' : c.action === 'recovered' ? 'la recuperó de ' + c.from_name : 'se la quitó a ' + c.from_name;
 
   /* ---------- items ---------- */
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -163,5 +153,5 @@
     size(); addEventListener('resize', () => { size(); frame(); }); frame(); go();
     return { setNight }; }
 
-  window.UI = { h, esc, cssv, rgb, loadImg, texAny, animTex, RELIC, SLOTS, silhouette, verb, slot, itemName, headCanvas, skinHead, Sky, langReady, ROMAN };
+  window.UI = { h, esc, cssv, rgb, loadImg, texAny, animTex, RELIC, slot, itemName, headCanvas, skinHead, Sky, langReady, ROMAN };
 })();
