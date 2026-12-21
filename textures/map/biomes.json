@@ -1,0 +1,204 @@
+{
+  "x0": -850,
+  "z0": -850,
+  "x1": 850,
+  "z1": 850,
+  "blocksPerPixel": 4,
+  "legend": [
+    {
+      "id": "traverse:arid_highlands",
+      "name": "Tierras altas áridas",
+      "color": "#ff9c22"
+    },
+    {
+      "id": "minecraft:savanna",
+      "name": "Sabana",
+      "color": "#bdb25f"
+    },
+    {
+      "id": "minecraft:birch_forest",
+      "name": "Bosque de abedules",
+      "color": "#307444"
+    },
+    {
+      "id": "traverse:desert_shrubland",
+      "name": "Matorral desértico",
+      "color": "#fd9617"
+    },
+    {
+      "id": "traverse:autumnal_woods",
+      "name": "Bosque otoñal",
+      "color": "#056123"
+    },
+    {
+      "id": "traverse:autumnal_wooded_hills",
+      "name": "Colinas otoñales",
+      "color": "#0a6e1e"
+    },
+    {
+      "id": "traverse:lush_swamp",
+      "name": "Pantano frondoso",
+      "color": "#00f9be"
+    },
+    {
+      "id": "minecraft:dark_forest",
+      "name": "Bosque oscuro",
+      "color": "#40511a"
+    },
+    {
+      "id": "minecraft:river",
+      "name": "Río",
+      "color": "#0000ff"
+    },
+    {
+      "id": "lakeside:warm_lake",
+      "name": "Warm lake",
+      "color": "#050ff9"
+    },
+    {
+      "id": "lakeside:forest_island",
+      "name": "Forest island",
+      "color": "#007111"
+    },
+    {
+      "id": "minecraft:birch_forest_hills",
+      "name": "Colinas de abedules",
+      "color": "#1f5f32"
+    },
+    {
+      "id": "minecraft:desert",
+      "name": "Desierto",
+      "color": "#fa9418"
+    },
+    {
+      "id": "minecraft:desert_hills",
+      "name": "Colinas del desierto",
+      "color": "#d25f12"
+    },
+    {
+      "id": "traverse:coniferous_wooded_hills",
+      "name": "Colinas de coníferas",
+      "color": "#0a5e20"
+    },
+    {
+      "id": "riverredux:sandy_river",
+      "name": "Sandy river",
+      "color": "#0000fb"
+    },
+    {
+      "id": "minecraft:flower_forest",
+      "name": "Bosque de flores",
+      "color": "#2d8e49"
+    },
+    {
+      "id": "minecraft:gravelly_mountains",
+      "name": "Montañas de grava",
+      "color": "#888888"
+    },
+    {
+      "id": "traverse:woodlands",
+      "name": "Arboleda",
+      "color": "#086023"
+    },
+    {
+      "id": "minecraft:stone_shore",
+      "name": "Costa rocosa",
+      "color": "#a2a284"
+    },
+    {
+      "id": "minecraft:mountains",
+      "name": "Montañas",
+      "color": "#606060"
+    },
+    {
+      "id": "traverse:coniferous_forest",
+      "name": "Bosque de coníferas",
+      "color": "#08602b"
+    },
+    {
+      "id": "minecraft:swamp",
+      "name": "Pantano",
+      "color": "#07f9b2"
+    },
+    {
+      "id": "riverredux:gravelly_river",
+      "name": "Gravelly river",
+      "color": "#0301fc"
+    },
+    {
+      "id": "minecraft:wooded_mountains",
+      "name": "Montañas boscosas",
+      "color": "#507050"
+    },
+    {
+      "id": "lakeside:mountain_lake",
+      "name": "Mountain lake",
+      "color": "#0007f3"
+    },
+    {
+      "id": "traverse:rocky_edge",
+      "name": "Borde rocoso",
+      "color": "#8da66a"
+    },
+    {
+      "id": "traverse:plains_plateau",
+      "name": "Meseta de llanura",
+      "color": "#99b650"
+    },
+    {
+      "id": "traverse:wooded_plateau",
+      "name": "Meseta boscosa",
+      "color": "#14721b"
+    },
+    {
+      "id": "traverse:meadow",
+      "name": "Pradera",
+      "color": "#88b258"
+    },
+    {
+      "id": "minecraft:forest",
+      "name": "Bosque",
+      "color": "#056621"
+    },
+    {
+      "id": "minecraft:wooded_hills",
+      "name": "Colinas boscosas",
+      "color": "#22551c"
+    },
+    {
+      "id": "minecraft:jungle_edge",
+      "name": "Borde de la jungla",
+      "color": "#628b17"
+    },
+    {
+      "id": "minecraft:plains",
+      "name": "Llanura",
+      "color": "#8db360"
+    },
+    {
+      "id": "traverse:high_coniferous_forest",
+      "name": "Bosque alto de coníferas",
+      "color": "#006e2e"
+    },
+    {
+      "id": "minecraft:taiga",
+      "name": "Taiga",
+      "color": "#0b6659"
+    },
+    {
+      "id": "minecraft:taiga_hills",
+      "name": "Colinas de taiga",
+      "color": "#163933"
+    },
+    {
+      "id": "traverse:cliffs",
+      "name": "Acantilados",
+      "color": "#98af6e"
+    },
+    {
+      "id": "minecraft:sunflower_plains",
+      "name": "Llanura de girasoles",
+      "color": "#b5db88"
+    }
+  ]
+}
