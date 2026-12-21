@@ -12,7 +12,7 @@
   const theme = () => root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
   function paint() { const t = theme();
     if (btn) btn.setAttribute('aria-label', t === 'light' ? 'Usar el modo oscuro' : 'Usar el modo claro');
-    if (meta) meta.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || (t === 'light' ? '#ebe5e0' : '#0f0907')); }
+    if (meta) { const c = window.UI && UI.rgb ? UI.rgb('--bg') : null; meta.setAttribute('content', c ? '#' + c.map(v => v.toString(16).padStart(2, '0')).join('') : t === 'light' ? '#ebe5e0' : '#0f0907'); } }
   function apply(t) {
     root.classList.add('theme-swap'); root.setAttribute('data-theme', t); paint();
     document.dispatchEvent(new CustomEvent('auy:theme', { detail: { theme: t } }));

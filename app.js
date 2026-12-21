@@ -41,7 +41,7 @@
     return [{ t: '7:00pm', name: n === 1 ? 'Empieza la temporada' : 'Abre el mundo', open: true }].concat((T.noches[n] || []).map(([t, name, desc]) => ({ t, name, desc })), [{ t: '3:00am', name: 'Cierra el mundo', close: true }])
       .map(e => { const [hh, mm] = hm(e.t); return Object.assign(e, { n, when: at(hh >= 12 ? k : k2, hh, mm) }); }); }
   function nextEvent() { const b = base(); if (!b) return null; for (let n = Math.max(1, b.n); n <= 14; n++) { const ev = nightEvents(n).filter(e => e.when.getTime() > Date.now()); if (ev.length) return ev[0]; } return null; }
-  function until(t) { const m = Math.max(0, Math.round((t - Date.now()) / 60000)); if (m < 1) return 'ahora'; const d = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60; return 'en ' + (d ? d + 'd ' + hh + 'h' : hh ? hh + 'h ' + mm + 'm' : mm + 'm'); }
+  function until(t) { const m = Math.max(0, Math.floor((t - Date.now()) / 60000)); if (m < 1) return 'ahora'; const d = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60; return 'en ' + (d ? d + 'd ' + hh + 'h' : hh ? hh + 'h ' + mm + 'm' : mm + 'm'); }
 
   /* ---------- hero ---------- */
   const sky = U.Sky($('#sky'));
@@ -160,9 +160,10 @@
   /* the filters: Nuevos first and chosen by default (everything that isn't vanilla's: auyamaland:* and spellbound:*),
      then Todos, then each item type; the choice stays in the address (?filtro=) so a link opens on it */
   const isNew = e => !String(e.id || '').startsWith('minecraft:');
-  let filter = new URLSearchParams(location.search).get('filtro') || 'nuevos';
+  const slug = k => k === 'nuevos' || k === 'todos' ? k : (TYPES[k] || k).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let filter = (q => q ? Object.keys(TYPES).find(k => slug(k) === q || k === q) || q : 'nuevos')(new URLSearchParams(location.search).get('filtro'));
   function setFilter(f) { filter = f; renderBooks();
-    const u = new URL(location.href); if (f === 'nuevos') u.searchParams.delete('filtro'); else u.searchParams.set('filtro', f); history.replaceState(history.state, '', u); }
+    const u = new URL(location.href); if (f === 'nuevos') u.searchParams.delete('filtro'); else u.searchParams.set('filtro', slug(f)); history.replaceState(history.state, '', u); }
   function renderBooks() { const box = $('#books'), list = (S.ench && S.ench.enchantments) || []; box.innerHTML = '';
     if (!list.length) { box.innerHTML = '<p class="empty">Todavía no hay nada publicado.</p>'; $('#filters').innerHTML = ''; return; }
     const types = Object.keys(TYPES).filter(t => list.some(e => (e.items || []).includes(t))), nNew = list.filter(isNew).length;
