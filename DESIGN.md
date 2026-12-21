@@ -82,9 +82,9 @@ Rules: sentence case everywhere (no all-caps labels, no eyebrow text over headin
 
 ## 6. Layout
 
-- Content width `--wrap` 1120px, gutters 16px (safe areas included). Sections 96px apart on desktop, 64px on phones.
+- Content width `--wrap` 1120px, gutters 16px (safe areas included). Sections 128px apart on desktop, 96px on phones (`main` is a one-column grid, `minmax(0, 1fr)`, so nothing wide can push the page past the screen).
 - The hero is the sky canvas, full width, about 88% of the first screen: logo, then the state sign (word, when, countdown), then the actions. Everything centred there; everything else starts-aligned.
-- Sticky top bar 60px with `backdrop-filter`; sections carry `scroll-margin-top: 80px`.
+- Sticky top bar 60px (56px phones) with `backdrop-filter`; sections carry `scroll-margin-top`, `html` the same `scroll-padding-top`.
 - Breakpoints: 980px (two columns become one), 760px (phone: menu button, smaller pixel sizes), 420px.
 
 ## 7. Do
@@ -104,3 +104,10 @@ Rules: sentence case everywhere (no all-caps labels, no eyebrow text over headin
 - No `transition: all`, no animation that never ends except the three listed above.
 - No text over a busy image without a scrim; no pure #000 or #fff surfaces.
 - Never suggest what an undiscovered relic is or where hidden places are (the season's rules).
+
+## 9. Shared scripts (for the relics, map and items work)
+
+- `fx.js` loads before `app.js` and gives `window.FX`: `FX.reveal(el)` (adds `.in` once it scrolls into view; CSS hooks `[data-reveal]`, `[data-reveal-list]`), `FX.scan(scope)`, `FX.tick(el, to)` (a number counting to its value), `FX.countdown(el).set(ms)`, `FX.theme()`, `FX.still()` (true under reduced motion).
+- `app.js` exposes `window.AUY = { sb, demo, S, session(), signedIn() }` once it has started.
+- The look switch dispatches `auy:theme` on `document`; redraw canvases there. The hero is a dark island (`data-theme="dark"` on `#inicio`): it is night in both looks.
+- Cards that want the pointer lamp: give them `position: relative` and a `::before` reading `--mx`/`--my` (fx.js sets them on `.book`; widen its selector if needed).
