@@ -1,7 +1,7 @@
 /* Auyamaland: the relic board (docs/website-contract.md, board), as ten cards on an altar. Phones first: a rail of tall
    cards to swipe through; the one in the middle stands on the altar, awake. A found relic's card shows its face (the
    relic in its own light, a ring of enchanting glyphs turning behind it); every undiscovered slot shows the same sealed
-   back, so nothing tells which relic it holds or that any slot is different. Under the cards a hotbar of the ten slots;
+   back (a relic's dark silhouette, the game's hollow relic, with red light leaking round it), so nothing tells which relic it holds or that any slot is different. Under the cards a hotbar of the ten slots;
    under the altar the middle card's reading (who has it, what it does, every hand it passed through) and the latest
    hand-overs across the board. app.js calls Relics.render(board, { relDay, t12 }) whenever the board document changes,
    or Relics.render(null) while it has never been published. */
@@ -133,12 +133,14 @@
     return out + '</span>';
   }
 
-  /* every undiscovered slot gets exactly this back: a sealed eye, smoke and ash, the same words */
+  /* every undiscovered slot gets exactly this back: a relic's dark silhouette (the game's hollow relic) sealed in a circle and
+     a diamond, red light leaking round it, smoke and ash, the same words */
   const SIGIL = '<svg class="rq-sigil" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="22"/><path d="M50 15 85 50 50 85 15 50Z"/>' +
-    '<path class="rq-lid" d="M27 50Q50 34 73 50Q50 66 27 50Z"/><path class="rq-seam" d="M33 50H67"/></svg>';
+    '</svg>';
+  const SHAPE = '<img class="rq-shape" src="textures/item/hollow_relic.png" alt="" width="16" height="16" decoding="async">';
   function back(s) {
     return '<span class="rq-face rq-back" aria-hidden="true"><span class="rq-num">' + num(s.slot) + '</span>' +
-      '<span class="rq-seal"><span class="rq-ring"></span><span class="rq-leak"></span>' + SIGIL + '</span>' +
+      '<span class="rq-seal"><span class="rq-ring"></span><span class="rq-leak"></span>' + SIGIL + SHAPE + '</span>' +
       '<span class="rq-smoke"></span>' + motes(s.slot + 101, 5, 'rq-ash') +
       '<span class="rq-plate"><span class="rq-name">Sin descubrir</span></span><span class="rq-shade"></span></span>';
   }
@@ -175,6 +177,7 @@
     const b = h('button', 'rq-sock' + (s.discovered ? ' is-found' : '')); b.type = 'button';
     b.setAttribute('aria-label', 'Reliquia ' + num(s.slot) + (s.discovered ? ': ' + s.name : ': sin descubrir'));
     if (s.discovered) { const def = defOf(s.relic), im = U.animTex(def.a, s.relic); im.setAttribute('aria-hidden', 'true'); b.style.setProperty('--c', def.g); b.appendChild(im); }
+    else b.insertAdjacentHTML('beforeend', SHAPE);
     b.addEventListener('click', () => go(i));
     return b;
   }
