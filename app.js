@@ -108,24 +108,10 @@
   async function loadBoard() { const r = await publicDoc('board'); if (!r) { if (!S.board) $('#relics').innerHTML = '<p class="empty">El tablero todavía no se ha publicado.</p>'; return; }
     if (r.updated_at === S.boardAt && S.board) return; S.board = r.data; S.boardAt = r.updated_at; renderRelics(); }
 
-  /* ---------- the map ---------- */
-  const cv = $('#map'); let marks = [];
-  const rgbOf = n => { const v = U.cssv(n) || '#000000'; return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)]; };
-  function drawMap() { const L = S.live; if (!L) return; const B = L.border || { center_x: 0, center_z: 0, size: 1700 };
-    const bpp = [2, 4, 8, 16].find(b => 128 * b >= B.size * 1.08) || 16;
-    marks = MCMap.draw(cv, { cx: B.center_x, cz: B.center_z, bpp }, { data: L, world: S.world, terrain: !!C.invented_terrain, edge: rgbOf('--bg'), paper: [rgbOf('--panel-2'), rgbOf('--edge-soft'), rgbOf('--edge')],
-      t: { mesas: T.mesas, dirs: T.direcciones, time: t12, biome: b => (T.biomas || {})[b] || String(b || '').split(':').pop().replace(/_/g, ' ') } });
-    $('#mapsize').textContent = 'Borde ' + B.size + (B.moving && B.target_size ? ' → ' + B.target_size : '');
-    $('#mapscale').textContent = '1 píxel = ' + bpp + ' bloques';
-    $('#mapnext').textContent = B.next ? 'Siguiente paso: ' + B.next.size + ', día ' + B.next.day + ' a las ' + (B.next.at_text || t12(B.next.at)) + (B.next.seconds ? '.' : ', de golpe.') : ''; }
-  async function loadWorld() { try { const [im, j] = await Promise.all([U.loadImg('map/world'), fetch('textures/map/world.json').then(r => r.ok ? r.json() : null)]); if (!im || !j) return;
-    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-    S.world = { px: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, cx: j.center_x || 0, cz: j.center_z || 0, bpp: j.blocks_per_pixel || 4 }; } catch (e) { } }
-  async function loadMap() { const r = await publicDoc('live_map'); if (!r) return; if (r.updated_at === S.liveAt && S.live) return; S.live = r.data; S.liveAt = r.updated_at; drawMap(); }
-  cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(), s = r.width / 128, px = Math.floor((e.clientX - r.left) / s), py = Math.floor((e.clientY - r.top) / s);
-    const m = marks.find(k => Math.abs(k.x - px) <= (k.r || 4) && Math.abs(k.y - py) <= (k.r || 4));
-    if (m) { cv.dataset.tip = esc(m.title) + '|' + m.lines.map(esc).join('|'); cv.dataset.tc = m.col; cv.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: e.clientX, clientY: e.clientY })); }
-    else { delete cv.dataset.tip; } });
+  /* ---------- the map (mcmap.js draws it and its biomes; this only feeds it live_map) ---------- */
+  const map = MCMap.mount($('#mapview'), { texts: { mesas: T.mesas, dirs: T.direcciones, time: t12, biome: b => (T.biomas || {})[b] || String(b || '').split(':').pop().replace(/_/g, ' ') } });
+  async function loadMap() { const r = await publicDoc('live_map'); if (!r) { if (!S.live) map.setData(null); return; }
+    if (r.updated_at === S.liveAt && S.live) return; S.live = r.data; S.liveAt = r.updated_at; map.setData(S.live, r.updated_at); }
 
   /* ---------- enchantments ---------- */
   const TYPES = { sword: 'Espada', axe: 'Hacha', pickaxe: 'Pico', shovel: 'Pala', hoe: 'Azada', bow: 'Arco', crossbow: 'Ballesta', trident: 'Tridente', fishing_rod: 'Caña',
@@ -367,7 +353,6 @@
 
   /* ---------- start ---------- */
   renderAv(); renderSombra(); renderFoot(); renderClock(); sky.setNight(1);
-  await loadWorld();
   await Promise.all([loadStatus(), loadBoard(), loadMap(), loadBooks(), loadMech(), loadSettings(), U.langReady]);
   await loadPrivate();
   if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'USER_UPDATED') loadPrivate(); });
