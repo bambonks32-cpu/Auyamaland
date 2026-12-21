@@ -1,0 +1,4 @@
+/* Item icons (items.js): each canvas is drawn at its exact device pixels, sized by items.js to a whole multiple of 16. */
+canvas.ic { display: block; image-rendering: pixelated; pointer-events: none; }
+.slot.filled { cursor: default; }
+.slot.filled:focus-visible { outline: 2px solid var(--gold, #ffc21f); outline-offset: 1px; }

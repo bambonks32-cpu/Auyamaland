@@ -64,12 +64,15 @@
   /* ---------- items ---------- */
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
   const MOD_TEX = { activation_core: ['item/molten_core'], devils_compass: RELIC.devils_compass.a, berserker: RELIC.berserker.a, xp_crystal: ['item/xp_crystal_0'],
-    clue_compass: ['item/clue_compass/structures_compass_00', 'item/structures_compass_00'] };
+    clue_compass: ['item/clue_compass/structures_compass_16', 'item/clue_compass/structures_compass_00'] };
   const FALLBACK = [[/sword|scythe/, 'sword'], [/pickaxe/, 'pickaxe'], [/_axe$/, 'axe'], [/helmet|chestplate|mask/, 'chestplate'], [/leggings/, 'leggings'], [/boots/, 'boots'],
     [/crossbow/, 'crossbow'], [/bow|musket/, 'bow'], [/book|tome/, 'book'], [/torch/, 'torch'], [/apple|heart/, 'heart'], [/xp_|experience/, 'xp'], [/core/, 'molten_core']];
+  /* the game's name colours (NameColours) */
   const NAMECOL = { 'auyamaland:activation_core': '#FF8A2B', 'auyamaland:quartz_lapis': '#5B8CFF', 'minecraft:diamond': '#5FE3E3', 'minecraft:diamond_block': '#5FE3E3',
-    'minecraft:gold_ingot': '#FFE066', 'minecraft:golden_apple': '#FFE066', 'auyamaland:xp_tome': '#80FF20', 'auyamaland:xp_crystal': '#80FF20',
-    'minecraft:blaze_rod': '#FFB347', 'minecraft:blaze_powder': '#FFB347', 'minecraft:nether_wart': '#C24A7A' };
+    'minecraft:gold_ingot': '#FFE066', 'minecraft:gold_block': '#FFE066', 'minecraft:gold_nugget': '#FFE066', 'minecraft:golden_apple': '#FFE066',
+    'auyamaland:xp_tome': '#80FF20', 'auyamaland:xp_crystal': '#80FF20', 'minecraft:blaze_rod': '#FFB347', 'minecraft:blaze_powder': '#FFB347', 'minecraft:nether_wart': '#C24A7A',
+    'minecraft:tnt': '#AAAAAA', 'minecraft:ancient_debris': '#9A8AA8', 'minecraft:skeleton_skull': '#FF5555', 'auyamaland:rotten_skull': '#7FB23A',
+    'auyamaland:hollow_relic': '#8A8A8A', 'auyamaland:crown': '#FFC21F', 'musketmod:musket': '#E8A13A', 'musketmod:cartridge': '#E8A13A' };
   const CURSED = ['breach_sword', 'consecutive_sword', 'raiders_axe', 'phase_pickaxe', 'nightstalker_helmet', 'close_bow', 'heavy_boots', 'reapers_scythe', 'mask'];
   const LANG = { mc: null, mod: null };
   const langReady = Promise.all([['mc', 'lang/minecraft.json'], ['mod', 'lang/auyamaland.json']].map(([k, u]) => fetch(u).then(r => r.ok ? r.json() : null).then(j => { LANG[k] = j; }).catch(() => {})));
@@ -80,7 +83,8 @@
   function itemFallback(id) { const p = id.split(':').pop(); if (RELIC[p]) return p; const f = FALLBACK.find(([re]) => re.test(p)); return f ? f[1] : 'chest'; }
   function itemName(it) { if (it.name) return it.name; const T = window.TXT || {}, [ns, path] = it.id.includes(':') ? it.id.split(':') : ['minecraft', it.id];
     if (it.name_key) { const v = (LANG.mod && LANG.mod[it.name_key]) || (LANG.mc && LANG.mc[it.name_key]); if (v) return v; }
-    const L = ns === 'minecraft' ? LANG.mc : LANG.mod; if (L) { const v = L['item.' + ns + '.' + path] || L['block.' + ns + '.' + path]; if (v) return v; }
+    /* the mod's names first (its es_es.json renames a few vanilla items in the game too), then Minecraft's */
+    for (const L of [LANG.mod, LANG.mc]) if (L) { const v = L['item.' + ns + '.' + path] || L['block.' + ns + '.' + path]; if (v) return v; }
     if ((T.objetos || {})[it.id]) return T.objetos[it.id];
     const m = path.match(/^(wooden|stone|iron|golden|diamond|netherite|leather|chainmail)_(sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots)$/);
     if (m && T.piezas) return T.piezas[m[2]] + ' ' + T.materiales[m[1]];
@@ -89,16 +93,21 @@
     const [ns, p] = id.split(':'); const L = ns === 'minecraft' ? LANG.mc : LANG.mod; return (L && L['enchantment.' + ns + '.' + p]) || p.replace(/_/g, ' '); }
   function isCeiling(it, ench) { return (it.enchantments || []).some(e => { const d = ench && (ench.enchantments || []).find(x => x.id === e.id); const l = d && d.levels.find(v => v.level === e.level); return l && l.source === 'ceiling'; }); }
   function itemColour(it, ench) { const p = it.id.split(':').pop();
-    if (it.id.startsWith('auyamaland:') && RELIC[p]) return '#FFAA00'; if ((it.id.startsWith('auyamaland:') && CURSED.includes(p)) || it.id.startsWith('musketmod:')) return '#FF5555';
+    if (it.id.startsWith('auyamaland:') && RELIC[p]) return '#FFAA00'; if (it.id.startsWith('auyamaland:') && CURSED.includes(p)) return '#FF5555';
     if (it.id === 'minecraft:enchanted_book' && isCeiling(it, ench)) return '#D48CFF'; if (NAMECOL[it.id]) return NAMECOL[it.id]; if (p.startsWith('netherite')) return '#9A8AA8';
     if (it.id === 'minecraft:enchanted_golden_apple') return '#FF55FF'; if ((it.enchantments || []).length) return '#55FFFF'; return null; }
-  function slot(it, ench, cls, empty) { const s = h('span', 'slot' + (cls ? ' ' + cls : '')); if (!it) { if (empty) { const e = texAny([empty], null); e.classList.add('ghost'); e.onerror = () => e.remove(); s.appendChild(e); } return s; } s.classList.add('filled');
-    const tex = it.id === 'minecraft:enchanted_book' && isCeiling(it, ench) ? ['item/ceiling_book', 'minecraft/item/enchanted_book'] : itemTextures(it.id);
-    s.appendChild(texAny(tex, itemFallback(it.id))); if (it.count > 1) s.appendChild(h('span', 'n', it.count));
-    const lines = [esc(itemName(it))];
+  /* an inventory slot: the item as the game draws it (items.js), its count and its tooltip */
+  function slot(it, ench, cls, empty) { const s = h('span', 'slot' + (cls ? ' ' + cls : '')); if (!it) { if (empty) { const e = texAny([empty], null); e.classList.add('ghost'); e.setAttribute('aria-hidden', 'true'); e.onerror = () => e.remove(); s.appendChild(e); } return s; } s.classList.add('filled');
+    const ceil = it.id === 'minecraft:enchanted_book' && isCeiling(it, ench), fb = itemFallback(it.id);
+    if (window.ITEMS) { const ic = ITEMS.icon(it.id, { enchanted: (it.enchantments || []).length > 0, tex: ceil ? 'item/ceiling_book' : null, fallback: fb });
+      ic.addEventListener('iconerror', () => { const im = texAny(itemTextures(it.id), fb); im.setAttribute('aria-hidden', 'true'); ic.replaceWith(im); }); s.appendChild(ic); }
+    else s.appendChild(texAny(ceil ? ['item/ceiling_book', 'minecraft/item/enchanted_book'] : itemTextures(it.id), fb));
+    if (it.count > 1) { const n = h('span', 'n', it.count); n.setAttribute('aria-hidden', 'true'); s.appendChild(n); }
+    const name = itemName(it), lines = [esc(name)];
     (it.enchantments || []).forEach(e => lines.push(esc(enchName(e.id, ench)) + ' ' + (ROMAN[e.level - 1] || e.level)));
     if (it.max_damage) lines.push('Durabilidad ' + (it.max_damage - (it.damage || 0)) + ' / ' + it.max_damage);
-    s.dataset.tip = lines.join('|'); const col = itemColour(it, ench); if (col) s.dataset.tc = col; return s; }
+    s.dataset.tip = lines.join('|'); const col = itemColour(it, ench); if (col) s.dataset.tc = col;
+    s.setAttribute('role', 'img'); s.setAttribute('aria-label', (it.count > 1 ? it.count + ' × ' : '') + name); s.tabIndex = 0; return s; }
 
   /* ---------- heads ---------- */
   function headCanvas(name) { const c = document.createElement('canvas'); c.width = c.height = 8; c.className = 'px'; const x = c.getContext('2d');
