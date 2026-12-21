@@ -1,0 +1,15 @@
+{
+  "name": "Auyamaland 3",
+  "short_name": "Auyamaland",
+  "description": "El servidor, el tablero de reliquias, el mapa y tu sombra.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f0907",
+  "theme_color": "#0f0907",
+  "icons": [
+    { "src": "textures/item/pumpkin_big.png", "sizes": "30x32", "type": "image/png" },
+    { "src": "textures/item/pumpkin_small.png", "sizes": "15x16", "type": "image/png" }
+  ]
+}

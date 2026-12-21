@@ -33,7 +33,8 @@ The website of a 14-night Minecraft anarchy season. It reads like the game's own
 | `--discord` | the Discord mark only | oklch(0.6 0.2 274) | oklch(0.5 0.19 274) |
 | `--tier-table/found/ceiling/commons` | where an enchantment level comes from | blue / green / rose / orchid | darker of each |
 
-Derived, theme-aware: `--glass` (translucent panel), `--glass-edge` (hairline), `--scrim`, `--sh-1..3` (shadows), `--glow-gold`, `--glow-blood`, `--glow-ok`.
+Derived, theme-aware: `--glass` (translucent panel), `--glass-edge` (hairline), `--scrim`, `--sh-1..3` (shadows), `--glow-gold`, `--glow-blood`, `--glow-ok`, `--mc-shadow` (the Minecraft text shadow: pixel titles cast it one font pixel down-right, 4px at 32px), `--inset` (recessed slots), `--grain-opacity`.
+Dark islands: `data-theme="dark"` on any element gives it and its children the dark tokens whatever the page look is (the hero does this: it is always night).
 Measured: every text token passes 4.5:1 on `--bg` and `--panel` in both looks; `--on-accent` on `--crimson` is 7:1. Never put white on `--pumpkin` (3.3:1).
 Minecraft's own item-name colours (relic gold #FFAA00, cursed red, enchanted aqua) stay literal in tooltips and slots: they are game data, not theme.
 

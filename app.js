@@ -12,8 +12,10 @@
   const partsOf = (d, o) => Object.fromEntries(new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: TZ }, o)).formatToParts(d).map(p => [p.type, p.value]));
   function t12(v) { const d = new Date(v); if (isNaN(d)) return ''; const p = partsOf(d, { hour: 'numeric', minute: '2-digit', hour12: true }); return p.hour + ':' + p.minute + (p.dayPeriod || '').toLowerCase(); }
   function dayKey(v) { const p = partsOf(new Date(v), { year: 'numeric', month: '2-digit', day: '2-digit' }); return p.year + '-' + p.month + '-' + p.day; }
-  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-  function fecha(v) { const k = dayKey(v).split('-'); return (+k[2]) + ' ' + MESES[+k[1] - 1]; }
+  const fmtFecha = new Intl.DateTimeFormat('es', { timeZone: TZ, day: 'numeric', month: 'short' }), fmtDia = new Intl.DateTimeFormat('es', { timeZone: TZ, weekday: 'short' });
+  const fmtLarga = new Intl.DateTimeFormat('es', { timeZone: TZ, day: 'numeric', month: 'long' });
+  function fecha(v) { return fmtFecha.format(new Date(v)).replace('.', ''); }
+  const diaSem = v => fmtDia.format(new Date(v)).replace('.', '');
   function relDay(v) { const k = dayKey(v); return k === dayKey(Date.now()) ? 'hoy' : k === dayKey(Date.now() + 864e5) ? 'mañana' : k === dayKey(Date.now() - 864e5) ? 'ayer' : 'el ' + fecha(v); }
   const stamp = v => { const r = relDay(v); return (r.startsWith('el ') ? r.slice(3) : r) + ', ' + t12(v); };
   function tzOffset(ts) { const p = partsOf(new Date(ts), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - Math.floor(ts / 60000) * 60000; }
@@ -44,38 +46,61 @@
   /* ---------- hero ---------- */
   const sky = U.Sky($('#sky'));
   let liveDay = 0;
-  function renderClock() { const s = S.status, st = $('#state'); $('#clock').textContent = t12(Date.now()); $('#clock').classList.toggle('live', !!(s && s.open && !stale())); st.className = 'tag';
-    if (!s) st.textContent = 'Sin datos'; else if (s.after_season) st.textContent = 'Terminó';
-    else if (s.open && !stale()) { st.classList.add('ok'); st.textContent = 'Abierto · ' + (s.players_online || 0) + ' jugando'; }
-    else if (s.open) { st.classList.add('bad'); st.textContent = 'Sin respuesta'; } else st.textContent = 'Cerrado';
+  /* the sign: one word for the state of the world, big enough to read from across the room, and the time to what's next.
+     closed (blood) counts down to the opening; open (green) says who's playing and counts down to the next event;
+     stale (grey) is a status older than 2 minutes while it says open; over (gold) after day 14. */
+  const hero = $('#inicio'), cd = FX.countdown($('#countdown')), players = h('b');
+  let loaded = false, signKey = '', titleKey = '';
+  function setText(el, v, html) { if (html ? el.innerHTML === v : el.textContent === v) return; if (html) el.innerHTML = v; else el.textContent = v; }
+  function renderClock() { const s = S.status, now = Date.now(), word = $('#signword'), when = $('#signwhen');
+    $('#clock').textContent = t12(now);
+    const state = !loaded ? 'loading' : !s ? 'stale' : s.after_season ? 'over' : s.open && !stale() ? 'open' : s.open ? 'stale' : 'closed';
+    hero.dataset.state = state;
+    setText($('#state'), !s ? 'Auyamaland 3' : s.after_season || s.before_season ? 'Temporada 3' : 'Día ' + seasonDay(s) + ' de 14');
     const e = s && !s.after_season ? nextEvent() : null;
-    if (!e) { $('#next').textContent = s && s.after_season ? 'La temporada ha terminado.' : ''; $('#nextsub').textContent = ''; $('#chips').innerHTML = ''; return; }
-    $('#next').innerHTML = esc(e.name) + ' <span class="in">' + until(e.when) + '</span>';
-    let sub = e.desc || '';
-    let chips = [];
-    if (e.open) { chips = nightEvents(e.n).filter(x => !x.open && !x.close).map(x => x.name); sub = 'Noche ' + e.n + ' de 14, ' + relDay(e.when) + ' a las 7:00pm'; }
-    if (e.close) sub = 'Tu sombra se queda donde estés.';
-    $('#nextsub').textContent = sub; $('#chips').innerHTML = chips.map(c => '<span class="chip">' + esc(c) + '</span>').join(''); }
+    const W = { open: 'Abierto', closed: 'Cerrado', stale: s ? 'Sin respuesta' : 'Sin datos', over: 'Terminó' }[state];
+    if (W) { if (word.dataset.text !== W) { word.textContent = W; word.dataset.text = W; } }
+    /* the line under the word: rebuilt only when what it says changes */
+    let key = state, line = '';
+    if (state === 'open') { key += '|' + (s.players_online || 0); line = 'jugando, hasta las 3:00am'; }
+    else if (state === 'closed' && e) { key += '|' + dayKey(e.when) + (e.when <= now ? '|now' : '');
+      line = e.when <= now ? 'Está por abrir.' : (s.before_season ? 'La temporada empieza ' : 'Abre ') + (relDay(e.when).startsWith('el ') ? 'el ' + fmtLarga.format(e.when) : relDay(e.when)) + ' a las <b>7:00pm</b>.'; }
+    else if (state === 'stale') line = s ? 'El servidor no ha respondido en los últimos minutos.' : 'No se pudo leer el estado del servidor.';
+    else if (state === 'over') line = 'Catorce noches. La temporada ha terminado.';
+    if (key !== signKey) { signKey = key;
+      if (state === 'open') { when.innerHTML = ''; when.append(players, ' ' + line); FX.tick(players, s.players_online || 0); } else when.innerHTML = line; }
+    /* the countdown, and what it counts down to */
+    const target = state === 'closed' || state === 'open' ? e : null;
+    if (target) cd.set(target.when - now); else cd.clear();
+    let next = '', sub = '', chips = [];
+    if (state === 'open' && e) { next = '<b>' + esc(e.name) + '</b> a las ' + esc(e.t); sub = e.close ? 'Tu sombra se queda donde estés.' : e.desc || ''; }
+    if (state === 'closed' && e && e.open) { chips = nightEvents(e.n).filter(x => !x.open && !x.close); }
+    if (state === 'stale' && e) next = '<b>' + esc(e.name) + '</b> <span class="in">' + until(e.when) + '</span>';
+    setText($('#next'), next, true); setText($('#nextsub'), sub);
+    setText($('#chips'), chips.map(c => '<span class="chip"><time>' + esc(c.t) + '</time>' + esc(c.name) + '</span>').join(''), true);
+    /* the tab's title follows the sign, to the minute */
+    const tk = state === 'open' ? 'Abierto, ' + (s.players_online || 0) + ' jugando' : state === 'closed' && e ? 'Cerrado, abre ' + until(e.when) : W || '';
+    if (tk !== titleKey) { titleKey = tk; document.title = tk ? 'Auyamaland 3 · ' + tk : 'Auyamaland 3'; } }
   setInterval(renderClock, 1000);
 
   /* ---------- the season: one bar, a point per night; hover or touch a point for what it brings ---------- */
   const EV = { 1: 1, 3: 1, 4: 1, 6: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1 };
   function renderSeason() { const s = S.status, d = seasonDay(s), track = $('#track');
-    $('#season-fill').style.width = (Math.max(0, Math.min(13, d - 1)) / 13 * 100) + '%';
-    $('#season-meta').textContent = !s ? '' : s.after_season ? 'Catorce noches. Terminó.' : s.before_season ? 'Empieza ' + (s.next_opening ? relDay(s.next_opening) : 'pronto') + ' a las 7:00pm'
-      : 'Noche ' + d + ' de 14' + (s.players_season ? ' · ' + s.players_season + ' jugadores' : '') + ' · de 7:00pm a 3:00am';
+    $('#season-fill').style.setProperty('--fill', Math.max(0, Math.min(13, d - 1)) / 13 * 100);
+    $('#season-meta').textContent = !s ? '' : s.after_season ? 'Catorce noches. Terminó.' : s.before_season ? 'Empieza ' + (s.next_opening ? relDay(s.next_opening) : 'pronto') + ' a las 7:00pm.'
+      : 'Noche ' + d + ' de 14.' + (s.players_season ? ' ' + s.players_season + ' jugadores esta temporada.' : '') + ' Abre de 7:00pm a 3:00am.';
     track.querySelectorAll('.pt').forEach(p => p.remove());
     for (let n = 1; n <= 14; n++) { const p = h('span', 'pt' + (n < d ? ' past' : '') + (n === d ? ' now' : '') + (EV[n] ? ' ev' : '') + (n === 14 ? ' last' : ''));
-      p.style.left = ((n - 1) / 13 * 100) + '%'; p.tabIndex = 0; p.innerHTML = '<i></i><span>' + n + '</span>';
-      const st = startOf(n), when = st ? DIAS[new Date(at(dayKey(st), 12, 0)).getUTCDay()] + ' ' + fecha(st) : '';
+      p.style.left = ((n - 1) / 13 * 100) + '%'; p.style.setProperty('--i', n - 1); p.tabIndex = 0; p.innerHTML = '<i></i><span>' + n + '</span>';
+      const st = startOf(n), when = st ? diaSem(st) + ' ' + fecha(st) : '';
       const rows = n === 14 ? T.final : (T.noches[n] || []).map(r => r[0] + '  ' + r[1]);
       p.dataset.tip = 'Noche ' + n + (when ? ' · ' + when : '') + (n === d ? ' · esta noche' : '') + '|' + (rows.length ? rows.map(esc).join('|') : 'Nada anunciado');
-      p.dataset.tc = n === 14 ? 'var(--blood)' : n === d ? 'var(--pumpkin-hi)' : ''; p.setAttribute('aria-label', 'Noche ' + n); track.appendChild(p); } }
+      p.dataset.tc = n === 14 ? 'var(--blood)' : n === d ? 'var(--pumpkin-hi)' : ''; p.setAttribute('aria-label', 'Noche ' + n + (when ? ', ' + when : '') + '. ' + (rows.length ? rows.join('. ') : 'Nada anunciado')); track.appendChild(p); } }
 
   function renderState() { const s = S.status; renderClock(); renderSeason(); renderFoot(); if (!s) return;
     const d = seasonDay(s); if (d !== liveDay) { liveDay = d; sky.setNight(Math.max(1, Math.min(14, d))); }
     if (s.discord) $('#discord').href = s.discord; }
-  async function loadStatus() { const r = await publicDoc('status'); if (r) { S.status = r.data; S.statusAt = r.updated_at; } renderState(); }
+  async function loadStatus() { const r = await publicDoc('status'); if (r) { S.status = r.data; S.statusAt = r.updated_at; } loaded = true; renderState(); }
 
   /* ---------- relics ---------- */
   let picked = null;
@@ -132,14 +157,23 @@
     helmet: 'Casco', chestplate: 'Peto', leggings: 'Grebas', boots: 'Botas', shield: 'Escudo', shears: 'Tijeras' };
   const TIERN = { table: 'Mesa', found: 'Encontrado', ceiling: 'Libro de techo', commons: 'Único' };
   const TIERD = { table: 'lo da una mesa de encantamiento', found: 'solo se encuentra en el mundo', ceiling: 'solo en libros raros', commons: 'solo en objetos únicos con nombre' };
-  let filter = '';
+  /* the filters: Nuevos first and chosen by default (everything that isn't vanilla's: auyamaland:* and spellbound:*),
+     then Todos, then each item type; the choice stays in the address (?filtro=) so a link opens on it */
+  const isNew = e => !String(e.id || '').startsWith('minecraft:');
+  let filter = new URLSearchParams(location.search).get('filtro') || 'nuevos';
+  function setFilter(f) { filter = f; renderBooks();
+    const u = new URL(location.href); if (f === 'nuevos') u.searchParams.delete('filtro'); else u.searchParams.set('filtro', f); history.replaceState(history.state, '', u); }
   function renderBooks() { const box = $('#books'), list = (S.ench && S.ench.enchantments) || []; box.innerHTML = '';
     if (!list.length) { box.innerHTML = '<p class="empty">Todavía no hay nada publicado.</p>'; $('#filters').innerHTML = ''; return; }
-    const types = Object.keys(TYPES).filter(t => list.some(e => (e.items || []).includes(t)));
-    $('#filters').innerHTML = ''; [''].concat(types).forEach(t => { const b = h('button', 'btn sm', t ? TYPES[t] : 'Todos'); b.type = 'button'; b.setAttribute('aria-pressed', filter === t); b.onclick = () => { filter = t; renderBooks(); }; $('#filters').appendChild(b); });
-    list.filter(e => !filter || (e.items || []).includes(filter)).forEach(e => { const ceil = e.levels.some(l => l.source === 'ceiling'), c = h('article', 'card book');
+    const types = Object.keys(TYPES).filter(t => list.some(e => (e.items || []).includes(t))), nNew = list.filter(isNew).length;
+    const opts = (nNew ? [['nuevos', 'Nuevos', nNew]] : []).concat([['todos', 'Todos', list.length]], types.map(t => [t, TYPES[t], list.filter(e => (e.items || []).includes(t)).length]));
+    if (!opts.some(o => o[0] === filter)) filter = nNew ? 'nuevos' : 'todos';
+    $('#filters').innerHTML = ''; opts.forEach(([k, name, n]) => { const b = h('button', 'btn sm' + (k === 'nuevos' ? ' new' : ''), esc(name) + ' <span class="n">' + n + '</span>'); b.type = 'button';
+      b.setAttribute('aria-pressed', filter === k); b.onclick = () => { if (filter !== k) setFilter(k); }; $('#filters').appendChild(b); });
+    list.filter(e => filter === 'todos' ? true : filter === 'nuevos' ? isNew(e) : (e.items || []).includes(filter)).forEach((e, i) => { const ceil = e.levels.some(l => l.source === 'ceiling'), c = h('article', 'card book');
+      c.style.setProperty('--i', i);
       c.appendChild(U.texAny(ceil ? ['item/ceiling_book', 'minecraft/item/enchanted_book'] : ['minecraft/item/enchanted_book'], 'book'));
-      c.insertAdjacentHTML('beforeend', '<h3>' + esc(e.name) + '</h3><p>' + esc(e.description || '') + '</p><div class="lv">' +
+      c.insertAdjacentHTML('beforeend', '<h3>' + esc(e.name) + (filter !== 'nuevos' && isNew(e) ? '<span class="nuevo">Nuevo</span>' : '') + '</h3><p>' + esc(e.description || '') + '</p><div class="lv">' +
         e.levels.map(l => '<span tabindex="0" style="color:var(--tier-' + l.source + ')" data-tc="var(--tier-' + l.source + ')" data-tip="' + esc(e.name) + ' ' + (U.ROMAN[l.level - 1] || l.level) + '|' + TIERN[l.source] + ': ' + TIERD[l.source] + '">' + (U.ROMAN[l.level - 1] || l.level) + '</span>').join('') + '</div>');
       box.appendChild(c); }); }
   async function loadBooks() { const r = await publicDoc('enchantments'); if (r) S.ench = r.data; renderBooks(); }
@@ -164,19 +198,23 @@
   async function loadSettings() { if (DEMO) { S.settings = D.settings; return; } if (!sb) return;
     const { data } = await sb.from('settings').select('key, value'); S.settings = {}; (data || []).forEach(r => S.settings[r.key] = r.value); }
 
-  const av = $('#avatar'), acc = h('div', 'acc'); acc.hidden = true; document.body.appendChild(acc);
-  function placeAcc() { const r = av.getBoundingClientRect(); acc.style.top = (r.bottom + 8) + 'px'; acc.style.left = Math.max(16, r.right - acc.offsetWidth) + 'px'; acc.style.maxHeight = (innerHeight - r.bottom - 24) + 'px'; acc.style.overflow = 'auto'; }
-  function openAcc() { acc.hidden = false; renderAcc(); placeAcc(); const f = acc.querySelector('input'); if (f) f.focus(); }
-  av.onclick = e => { e.stopPropagation(); acc.hidden ? openAcc() : (acc.hidden = true); };
+  const av = $('#avatar'), acc = h('div', 'acc'); acc.hidden = true; acc.setAttribute('role', 'dialog'); acc.setAttribute('aria-label', 'Tu cuenta'); document.body.appendChild(acc);
+  av.setAttribute('aria-haspopup', 'dialog'); av.setAttribute('aria-expanded', 'false');
+  /* death notices: push.js asks for these to save this browser's subscription under the signed-in player */
+  const pushCtx = { sb, demo: DEMO, session: () => DEMO ? (S.demoIn ? { user: { id: 'demo' } } : null) : S.session };
+  function placeAcc() { const r = av.getBoundingClientRect(); acc.style.top = (r.bottom + 8) + 'px'; acc.style.left = Math.max(16, r.right - acc.offsetWidth) + 'px'; acc.style.maxHeight = (innerHeight - r.bottom - 24) + 'px'; }
+  function openAcc() { acc.hidden = false; av.setAttribute('aria-expanded', 'true'); renderAcc(); placeAcc(); const f = acc.querySelector('input:not([type=file]), button'); if (f) f.focus({ preventScroll: true }); }
+  function closeAcc(back) { if (acc.hidden) return; acc.hidden = true; av.setAttribute('aria-expanded', 'false'); if (back) av.focus(); }
+  av.onclick = e => { e.stopPropagation(); acc.hidden ? openAcc() : closeAcc(false); };
   document.addEventListener('click', e => { const p = e.composedPath(); const opener = p.find(n => n.dataset && 'openAcc' in n.dataset); if (opener) { e.preventDefault(); openAcc(); return; }
-    if (!acc.hidden && !p.includes(acc) && !p.includes(av)) acc.hidden = true; });
+    if (!acc.hidden && !p.includes(acc) && !p.includes(av)) closeAcc(false); });
   addEventListener('resize', () => !acc.hidden && placeAcc());
   function renderAv() { av.innerHTML = ''; av.appendChild(signedIn() ? U.skinHead(skinUrl(), myName()) : U.headCanvas('')); av.dataset.tip = signedIn() ? esc(myName()) + '|Tu cuenta' : 'Entrar|Con tu cuenta del juego'; }
   let skinModel = 'classic';
   function renderAcc() {
     if (!signedIn()) {
-      acc.innerHTML = '<h3>Entrar</h3><form id="li" style="display:grid;gap:12px"><label class="field">Nombre en el juego<input id="li-u" autocomplete="username" maxlength="16"></label>' +
-        '<label class="field">Contraseña<input id="li-p" type="password" autocomplete="current-password"></label><button class="btn primary">Entrar</button><div class="msg" id="li-m" role="status"></div></form>' +
+      acc.innerHTML = '<h3>Entrar</h3><form id="li" style="display:grid;gap:12px"><label class="field">Nombre en el juego<input id="li-u" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16"></label>' +
+        '<label class="field">Contraseña<input id="li-p" name="password" type="password" autocomplete="current-password"></label><button class="btn primary">Entrar</button><div class="msg" id="li-m" role="status"></div></form>' +
         '<p class="faint" style="font-size:13px">La cuenta se crea en el juego. ¿Olvidaste la contraseña? Pídele un código al dueño del servidor.</p>';
       $('#li').onsubmit = async e => { e.preventDefault(); const n = $('#li-u').value.trim(), p = $('#li-p').value, m = $('#li-m'); m.className = 'msg';
         if (!n || !p) { m.textContent = 'Escribe tu nombre y tu contraseña.'; return; } m.textContent = 'Entrando…';
@@ -191,13 +229,14 @@
       '<label class="drop" style="position:relative">Suelta tu PNG o toca para elegirlo<span class="faint" style="font-size:12px">64 × 64 o 64 × 32, máximo 32 KB</span><input type="file" accept="image/png" id="sk-f"></label>' +
       '<div class="row-btns"><button type="button" class="btn sm" data-m="classic">Brazos normales</button><button type="button" class="btn sm" data-m="slim">Brazos finos</button>' +
       (p.skin_present ? '<button type="button" class="btn sm" id="sk-rm">Quitar</button>' : '') + '</div><div class="msg" id="sk-m" role="status"></div></div><hr>' +
-      '<form id="cp" style="display:grid;gap:10px"><b style="font-weight:600">Cambiar contraseña</b><label class="field">Nueva<input id="cp-1" type="password" autocomplete="new-password"></label>' +
-      '<label class="field">Otra vez<input id="cp-2" type="password" autocomplete="new-password"></label><button class="btn">Cambiar</button><div class="msg" id="cp-m" role="status"></div></form><hr>' +
-      '<button type="button" class="btn" id="out">Cerrar sesión</button>';
+      '<form id="cp" style="display:grid;gap:10px"><b style="font-weight:600">Cambiar contraseña</b><label class="field">Nueva<input id="cp-1" name="new-password" type="password" autocomplete="new-password"></label>' +
+      '<label class="field">Otra vez<input id="cp-2" name="new-password-again" type="password" autocomplete="new-password"></label><button class="btn">Cambiar</button><div class="msg" id="cp-m" role="status"></div></form><hr>' +
+      '<div class="push-acc"></div><hr><button type="button" class="btn" id="out">Cerrar sesión</button>';
+    Push.mount(acc.querySelector('.push-acc'), pushCtx);
     const who = acc.querySelector('.who'); who.appendChild(U.skinHead(skinUrl(), myName()));
     who.insertAdjacentHTML('beforeend', '<div style="display:grid;gap:2px"><h3>' + esc(myName()) + '</h3><span class="meta">' + [pl && pl.faction ? esc(pl.faction.name) : '', p.created_at ? 'desde el ' + fecha(p.created_at) : ''].filter(Boolean).join(' · ') + '</span></div>');
     const mb = acc.querySelectorAll('[data-m]'), setM = m => { skinModel = m; mb.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); }; mb.forEach(b => b.onclick = () => setM(b.dataset.m)); setM(skinModel);
-    $('#out').onclick = async () => { if (DEMO) S.demoIn = false; else await sb.auth.signOut(); await loadPrivate(); renderAcc(); };
+    $('#out').onclick = async () => { await Push.forget(); if (DEMO) S.demoIn = false; else await sb.auth.signOut(); await loadPrivate(); renderAcc(); };
     $('#cp').onsubmit = async e => { e.preventDefault(); const a = $('#cp-1').value, c = $('#cp-2').value, m = $('#cp-m'); m.className = 'msg bad';
       if (a.length < 6) return m.textContent = 'Al menos 6 caracteres.'; if (a.length > 64) return m.textContent = 'Como máximo 64 caracteres.'; if (a !== c) return m.textContent = 'No coinciden.';
       m.className = 'msg'; m.textContent = 'Cambiando…';
@@ -221,7 +260,7 @@
   /* ---------- your shadow ---------- */
   const MC = { green: '#55FF55', dark_green: '#00AA00', aqua: '#55FFFF', dark_aqua: '#00AAAA', blue: '#5555FF', light_purple: '#FF55FF', dark_purple: '#AA00AA', yellow: '#FFFF55', gold: '#FFAA00', red: '#FF5555', dark_red: '#d23a3a' };
   const mmss = s => { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  function renderPrivate() { renderAv(); renderSombra(); if (!acc.hidden) renderAcc(); }
+  function renderPrivate() { renderAv(); renderSombra(); Push.mount($('#push'), pushCtx); if (!acc.hidden) renderAcc(); }
   function renderSombra() { const el = $('#sombra'); el.className = 'card shadow'; el.innerHTML = '';
     if (!signedIn()) { el.innerHTML = '<p class="muted">Lo que lleva tu sombra, tu nivel, tu bendición y tu facción. Entra con tu cuenta del juego para verlo.</p><div><button type="button" class="btn primary" data-open-acc>Entrar</button></div>'; return; }
     const P = S.player;
@@ -252,13 +291,22 @@
     el.appendChild(box); }
 
   /* ---------- the drawer: the wall, the rules, how to play ---------- */
-  const drawer = $('#drawer'), scrim = $('#scrim'), dbody = $('#dbody'); let tab = null;
-  function openDrawer(t) { tab = t; document.body.classList.add('drawer-on'); if (t === 'muro') markWallSeen(); drawer.classList.add('on'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); document.querySelectorAll('#dtabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
-    dbody.innerHTML = ''; dbody.scrollTop = 0; ({ muro: renderWall, reglas: renderRules, jugar: renderPlay })[t](dbody); closeMenu(); }
-  function closeDrawer() { tab = null; document.body.classList.remove('drawer-on'); drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); }
+  /* while it's open the rest of the page is inert, so the keyboard stays inside; closing gives focus back */
+  const drawer = $('#drawer'), scrim = $('#scrim'), dbody = $('#dbody'); let tab = null, before = null;
+  const behind = () => [$('.bar'), $('#inicio'), $('#main'), $('footer'), $('.fab')];
+  function openDrawer(t) { const was = tab; tab = t; if (!was) before = document.activeElement;
+    document.body.classList.add('drawer-on'); if (t === 'muro') markWallSeen(); drawer.classList.add('on'); scrim.classList.add('on'); drawer.inert = false; drawer.setAttribute('aria-hidden', 'false');
+    behind().forEach(e => e && (e.inert = true)); closeAcc(false);
+    document.querySelectorAll('#dtabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
+    dbody.innerHTML = ''; dbody.scrollTop = 0; ({ muro: renderWall, reglas: renderRules, jugar: renderPlay })[t](dbody); closeMenu();
+    if (!was) { const f = drawer.querySelector('#dtabs [aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); } }
+  function closeDrawer() { if (!tab) return; tab = null; document.body.classList.remove('drawer-on'); drawer.classList.remove('on'); scrim.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); drawer.inert = true;
+    behind().forEach(e => e && (e.inert = false)); if (before && before.isConnected) before.focus({ preventScroll: true }); before = null; }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-open]'); if (b) { e.preventDefault(); openDrawer(b.dataset.open); } });
   document.querySelectorAll('#dtabs [data-tab]').forEach(b => b.onclick = () => openDrawer(b.dataset.tab));
-  $('#dclose').onclick = closeDrawer; scrim.onclick = closeDrawer; addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); acc.hidden = true; } });
+  $('#dclose').onclick = closeDrawer; scrim.onclick = closeDrawer;
+  /* Escape closes the topmost thing: the account panel, then the drawer, then the phone menu */
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!acc.hidden) closeAcc(true); else if (tab) closeDrawer(); else if (nav.classList.contains('open')) { closeMenu(); menu.focus(); } });
 
   const PAGE = 20;
   const errText = e => { const m = (e && (e.message || e)) + ''; return /too many/i.test(m) ? 'Demasiadas en una hora. Prueba más tarde.' : /photos must be/i.test(m) ? 'Solo puedes usar fotos que subiste tú.' : S.settings.feed_frozen ? 'El muro está cerrado.' : 'Algo falló. Prueba otra vez.'; };
@@ -361,9 +409,14 @@
   nav.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
   document.addEventListener('click', e => { if (nav.classList.contains('open') && !e.composedPath().includes(nav)) closeMenu(); });
   function renderFoot() { const s = S.status || {};
-    $('#foot').innerHTML = '<div style="display:grid;gap:4px">' + (DEMO ? '<span class="demo-note">Datos de ejemplo: falta la llave pública de Supabase en config.js.</span>' : '') +
-      '<span>No es un producto oficial de Minecraft. No está aprobado por Mojang ni asociado con Mojang.</span></div><div style="display:flex;gap:14px"><a href="' + esc(s.discord || 'unirse.html') + '">Discord</a>' +
+    $('#foot').innerHTML = '<div class="fb"><span class="brand-sm" translate="no">Auyamaland 3</span>' + (DEMO ? '<span class="demo-note">Datos de ejemplo: falta la llave pública de Supabase en config.js.</span>' : '') +
+      '<span>No es un producto oficial de Minecraft. No está aprobado por Mojang ni asociado con Mojang.</span></div><div class="links"><a href="' + esc(s.discord || 'unirse.html') + '">Discord</a>' +
       (s.mod_version ? '<span>Versión ' + esc(s.mod_version) + '</span>' : '') + '</div>'; }
+
+  /* the light/dark switch: canvases that read colours draw again */
+  document.addEventListener('auy:theme', () => { drawMap(); if (S.board) renderRelics(); renderAv(); if (signedIn()) renderSombra(); });
+  /* for the other scripts (relics.js, map work): the client, the state and the session */
+  window.AUY = { sb, demo: DEMO, S, session: () => S.session, signedIn };
 
   /* ---------- start ---------- */
   renderAv(); renderSombra(); renderFoot(); renderClock(); sky.setNight(1);

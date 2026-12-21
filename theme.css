@@ -6,8 +6,8 @@
    "Copiar theme.css" and paste the result over this file (the panel also rewrites the hex fallback lines at the end).
    Canvas code reads these with getComputedStyle and redraws on the document event "auy:theme". */
 
-/* ---------- the dark look (default) ---------- */
-:root {
+/* ---------- the dark look (default; data-theme="dark" on any element makes a dark island, as the hero is) ---------- */
+:root, [data-theme="dark"] {
   color-scheme: dark;
 
   /* surfaces */
@@ -51,6 +51,8 @@
   --glow-blood: 0 0 48px color-mix(in oklab, var(--blood) 40%, transparent);
   --glow-ok: 0 0 48px color-mix(in oklab, var(--ok) 30%, transparent);
   --grain-opacity: .07;
+  --mc-shadow: oklch(0.09 0.012 40);   /* the Minecraft text shadow under pixel titles */
+  --inset: inset 2px 2px 0 oklch(0 0 0 / .42), inset -1px -1px 0 oklch(1 0 0 / .05);   /* recessed slots */
 }
 
 /* ---------- the light look ---------- */
@@ -97,6 +99,8 @@
   --glow-blood: 0 0 36px color-mix(in oklab, var(--blood) 22%, transparent);
   --glow-ok: 0 0 36px color-mix(in oklab, var(--ok) 20%, transparent);
   --grain-opacity: .05;
+  --mc-shadow: oklch(0.82 0.018 58);
+  --inset: inset 2px 2px 0 oklch(0.3 0.03 45 / .16), inset -1px -1px 0 oklch(1 0 0 / .65);
 }
 
 /* ---------- shape, type and motion (the same in both looks) ---------- */
@@ -121,6 +125,6 @@
 
 /* ---------- browsers without OKLCH (old iPhones and Androids): the same colours in hex ---------- */
 @supports not (color: oklch(0 0 0)) {
-  :root { --bg: #0f0907; --bg-2: #140c0a; --panel: #1b110e; --panel-2: #271b16; --edge: #402e26; --edge-soft: #291e19; --text: #efe4d8; --muted: #b9a798; --faint: #8e7c70; --on-accent: #fcf6ee; --gold: #fdbe45; --blood: #f73b2e; --crimson: #a50e15; --pumpkin: #d8662a; --pumpkin-hi: #ef7e3c; --ok: #74da5c; --discord: #5f6ef5; --xp: #a4ee50; --tier-table: #6fb6f5; --tier-found: #64dd95; --tier-ceiling: #f1677f; --tier-commons: #e47dcf; --glass: rgba(27,17,14,.82); --glass-edge: rgba(239,228,216,.09); --scrim: rgba(8,5,4,.66); }
+  :root, [data-theme="dark"] { --bg: #0f0907; --bg-2: #140c0a; --panel: #1b110e; --panel-2: #271b16; --edge: #402e26; --edge-soft: #291e19; --text: #efe4d8; --muted: #b9a798; --faint: #8e7c70; --on-accent: #fcf6ee; --gold: #fdbe45; --blood: #f73b2e; --crimson: #a50e15; --pumpkin: #d8662a; --pumpkin-hi: #ef7e3c; --ok: #74da5c; --discord: #5f6ef5; --xp: #a4ee50; --tier-table: #6fb6f5; --tier-found: #64dd95; --tier-ceiling: #f1677f; --tier-commons: #e47dcf; --glass: rgba(27,17,14,.82); --glass-edge: rgba(239,228,216,.09); --scrim: rgba(8,5,4,.66); }
   [data-theme="light"] { --bg: #ebe5e0; --bg-2: #e3dbd5; --panel: #f7f4f0; --panel-2: #dfd5cf; --edge: #c6b7ae; --edge-soft: #dcd2cb; --text: #1d140f; --muted: #5c4c44; --faint: #705f57; --on-accent: #fdf8f1; --gold: #8b5500; --blood: #c51f17; --crimson: #a91518; --pumpkin: #bd4d00; --pumpkin-hi: #d55d05; --ok: #02721c; --discord: #4750cd; --xp: #467212; --tier-table: #1666aa; --tier-found: #0e7348; --tier-ceiling: #bc2c4f; --tier-commons: #973787; --glass: rgba(247,244,240,.86); --glass-edge: rgba(29,20,15,.11); --scrim: rgba(40,28,20,.4); }
 }
