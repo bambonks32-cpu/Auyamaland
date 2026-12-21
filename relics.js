@@ -50,7 +50,7 @@
     root = document.getElementById('relics'); countEl = document.getElementById('relic-count'); hintEl = document.getElementById('relic-hint');
     root.classList.add('rq');
     root.innerHTML = '<p class="rq-empty" hidden>El tablero todavía no se ha publicado.</p>' +
-      '<div class="rq-stage" data-theme="dark"><span class="rq-halo" aria-hidden="true"></span>' + motes(7, 16, 'rq-embers') +
+      '<div class="rq-stage"><span class="rq-halo" aria-hidden="true"></span>' + motes(7, 16, 'rq-embers') +
       '<ol class="rq-rail" aria-label="Las diez reliquias"></ol>' +
       '<button class="rq-nav rq-prev" type="button" aria-label="Reliquia anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>' +
       '<button class="rq-nav rq-next" type="button" aria-label="Reliquia siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>' +
@@ -165,7 +165,14 @@
     const c = h('canvas'); c.width = c.height = 32; c.setAttribute('aria-hidden', 'true'); el.appendChild(c);
     if (id === '?') { const v = document.createElement('canvas'); v.width = v.height = 16; const vx = v.getContext('2d'); vx.fillStyle = '#fff';
       VOID.forEach((row, y) => [...row].forEach((p, xx) => { if (p === '#') vx.fillRect(xx, y, 1, 1); })); centred(c, v, 16); return; }
-    const def = U.RELIC[id]; if (def) U.loadImg(def.a).then(im => { if (im) centred(c, im, im.naturalWidth); });
+    // its own loader, not U.loadImg: a phone on a weak connection can lose one picture, and a card must never stay blank, so
+    // a failed load is asked again (three times, further apart, past any cache) instead of remembered
+    const def = U.RELIC[id]; if (!def) return; const paths = [].concat(def.a);
+    const load = k => { const im = new Image(); let p = 0; const src = n => 'textures/' + paths[n] + '.png' + (k ? '?r=' + k : '');
+      im.onload = () => centred(c, im, im.naturalWidth);
+      im.onerror = () => { if (++p < paths.length) im.src = src(p); else if (k < 3) setTimeout(() => load(k + 1), 1500 * (k + 1)); };
+      im.src = src(0); };
+    load(0);
   }
   function back(s) {
     const dark = s.shape === '?';

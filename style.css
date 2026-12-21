@@ -212,7 +212,7 @@ label.field { display: grid; gap: 6px; font-size: .8125rem; font-weight: 500; co
 .fab:active { scale: .96; }
 .drawer-on .fab { opacity: 0; pointer-events: none; }
 
-/* ---------- hero: the state of the world, first and biggest. Always night, in both looks. ---------- */
+/* ---------- hero: the state of the world, first and biggest. Night in the dark look, a pale dusk in the light one. ---------- */
 .hero {
   position: relative; isolation: isolate; overflow: hidden; background: var(--bg); color: var(--text);
   min-height: min(calc(100svh - var(--bar-h)), 880px); display: grid; align-items: center;
@@ -228,6 +228,17 @@ label.field { display: grid; gap: 6px; font-size: .8125rem; font-weight: 500; co
 }
 .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 180px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--bg)); }
 :root[data-theme="light"] .hero::after { height: 90px; }
+:root[data-theme="light"] .hero::before {
+  background:
+    radial-gradient(55% 42% at 50% 62%, color-mix(in oklab, var(--state-c, var(--blood)) 12%, transparent), transparent 70%),
+    radial-gradient(80% 38% at 50% 118%, color-mix(in oklab, var(--crimson) 20%, transparent), transparent 72%),
+    radial-gradient(120% 90% at 50% 30%, transparent 50%, color-mix(in oklab, var(--edge) 60%, transparent) 100%);
+}
+:root[data-theme="light"] .hero .logo { filter: drop-shadow(0 6px 14px oklch(0.3 0.05 40 / .16)); }
+/* the pixel shadows under the word and the countdown: a pale tint of their own colour, never a dark one */
+:root[data-theme="light"] .hero .sign-word { text-shadow: calc(var(--sz) / 12) calc(var(--sz) / 12) 0 color-mix(in oklab, var(--state-c, var(--text)) 16%, var(--bg)); }
+:root[data-theme="light"] .hero .sign-word::after { opacity: .2; }
+:root[data-theme="light"] .hero .cd .v { text-shadow: 4px 4px 0 color-mix(in oklab, var(--gold) 16%, var(--bg)); }
 .hero-in {
   position: relative; display: grid; justify-items: center; gap: 30px; text-align: center; padding-block: 40px 96px;
 }

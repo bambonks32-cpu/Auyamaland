@@ -1,5 +1,5 @@
 /* Auyamaland: the relic board (relics.js), ten cards on an altar. Phones first: the base rules are the phone's, wider
-   screens add to them. The altar (.rq-stage) is always night, in both looks (a dark island, like the hero); a found
+   screens add to them. The altar (.rq-stage) is night in the dark look and pale stone in the light one, paper cards drawn in brown ink; a found
    relic's card shows its face in its own colour, an undiscovered one the sealed back, every one the same. Colours,
    radii, easing and durations are theme.css tokens (DESIGN.md); a relic's colour (--c) is game data from ui.js. */
 
@@ -10,8 +10,20 @@
   --rq-void-2: color-mix(in oklab, var(--bg) 78%, black);
   --rq-rim: color-mix(in oklab, var(--edge) 80%, transparent);
   --rq-smoke: var(--muted);
+  --rq-shade: black;
+  --rq-drop: black;
+  --rq-x-void: #040101;
 }
-[data-theme="light"] #reliquias { --rq-void: color-mix(in oklab, var(--bg) 9%, black); --rq-rim: color-mix(in oklab, var(--edge) 45%, black); }
+/* the light look: a pale stone altar, paper cards in brown ink, the side cards fading into mist; card X blood-stained */
+[data-theme="light"] #reliquias, [data-theme="light"] .rq-stage {
+  --rq-void: color-mix(in oklab, var(--panel) 92%, var(--gold));
+  --rq-void-2: var(--bg-2);
+  --rq-rim: color-mix(in oklab, var(--edge) 70%, var(--muted));
+  --rq-smoke: color-mix(in oklab, var(--muted) 80%, var(--text));
+  --rq-shade: var(--bg-2);
+  --rq-drop: color-mix(in oklab, var(--text) 40%, transparent);
+  --rq-x-void: color-mix(in oklab, var(--crimson) 30%, var(--panel));
+}
 
 .rq { display: grid; }
 .rq-empty { color: var(--muted); padding: 24px 0; }
@@ -87,7 +99,7 @@
 .rq-card:focus-visible .rq-face { box-shadow: var(--face-sh), 0 0 0 2px var(--gold); }
 
 .rq-face {
-  --face-sh: inset 0 0 0 1px var(--rim), inset 0 0 0 6px var(--rq-void), inset 0 0 0 7px color-mix(in oklab, var(--rim) 45%, transparent), 0 26px 40px -22px black;
+  --face-sh: inset 0 0 0 1px var(--rim), inset 0 0 0 6px var(--rq-void), inset 0 0 0 7px color-mix(in oklab, var(--rim) 45%, transparent), 0 26px 40px -22px var(--rq-drop);
   --rim: var(--rq-rim);
   position: absolute; inset: 0; overflow: hidden; border-radius: var(--r);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -96,7 +108,7 @@
 }
 .is-found .rq-back { transform: rotateY(180deg); }
 /* the cards beside the middle sink into shadow */
-.rq-shade { position: absolute; inset: 0; z-index: 9; background: black; pointer-events: none; opacity: calc(min(var(--ad, 0), 2.2) * .3); }
+.rq-shade { position: absolute; inset: 0; z-index: 9; background: var(--rq-shade); pointer-events: none; opacity: calc(min(var(--ad, 0), 2.2) * .3); }
 .rq-num {
   position: absolute; top: 5%; left: 0; right: 0; z-index: 6; text-align: center;
   font: 400 16px/1 var(--font-display); -webkit-font-smoothing: none; color: color-mix(in oklab, var(--rq-smoke) 55%, var(--faint)); letter-spacing: 2px;
@@ -207,11 +219,11 @@
    question marks for a name, darker and stronger than the rest, its own red light and rays, embers rising, the shape shuddering now and then, a red aura breathing round it in the middle */
 .rq-card.is-void .rq-back {
   --rim: color-mix(in oklab, var(--blood) 60%, var(--edge));
-  --face-sh: inset 0 0 0 1px var(--rim), inset 0 0 0 6px #040101, inset 0 0 0 7px color-mix(in oklab, var(--blood) 40%, transparent), inset 0 0 44px 8px color-mix(in oklab, var(--crimson) 32%, transparent), 0 26px 40px -22px black;
+  --face-sh: inset 0 0 0 1px var(--rim), inset 0 0 0 6px var(--rq-x-void), inset 0 0 0 7px color-mix(in oklab, var(--blood) 40%, transparent), inset 0 0 44px 8px color-mix(in oklab, var(--crimson) 32%, transparent), 0 26px 40px -22px var(--rq-drop);
   background:
     radial-gradient(46% 30% at 50% 50%, color-mix(in oklab, var(--crimson) 36%, transparent), transparent 72%),
     radial-gradient(80% 42% at 50% 108%, color-mix(in oklab, var(--crimson) 52%, transparent), transparent 76%),
-    #040101;
+    var(--rq-x-void);
 }
 .is-void .rq-num { color: color-mix(in oklab, var(--blood) 70%, var(--faint)); }
 .is-void .rq-name { color: var(--blood); letter-spacing: 1px; }

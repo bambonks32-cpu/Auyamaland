@@ -1,6 +1,6 @@
 /* Auyamaland: the map (mcmap.js). Its frame and side read theme.css's tokens (DESIGN.md), so the light/dark switch
-   reaches them. The --mx-* colours are what the canvas draws with (mcmap.js reads them): the canvas is night in both
-   looks, so they keep the dark look's values (gold, blood, the table blue) whatever the page is. */
+   reaches them. The --mx-* colours are what the canvas draws with (mcmap.js reads them): the canvas follows the
+   look: night in the dark one; in the light one pale ground, dark text with a pale halo and deeper accents. */
 .mapx {
   /* the canvas: one colour per kind of place, the in-game beacon colours where the game has one */
   --mx-table: oklch(0.755 0.116 247);
@@ -33,6 +33,22 @@
     --mx-collapse: #f73b2e; --mx-unseal: #f2d45c; --mx-trap: #e0403a; --mx-soul: #7fd4e6; --mx-border: #f73b2e; --mx-next: #e8b48a;
     --mx-out: rgba(10, 4, 3, .68); --mx-shade: #160d09; --mx-stage: #120c09; --mx-ground: #211812; --mx-grid: #fbf5ec; --mx-text: #f6efe6; --mx-muted: #ddd0c3;
     --mx-halo: #120c09; --mx-badge: #1a120d;
+  }
+}
+/* the light look */
+[data-theme="light"] .mapx {
+  --mx-table: oklch(0.5 0.13 247); --mx-spawn: oklch(0.56 0.13 75); --mx-vault: oklch(0.5 0.12 230); --mx-portal: oklch(0.48 0.2 305);
+  --mx-airdrop: oklch(0.56 0.17 50); --mx-collapse: oklch(0.52 0.21 29); --mx-unseal: oklch(0.6 0.14 90); --mx-trap: oklch(0.5 0.2 22);
+  --mx-soul: oklch(0.5 0.1 200); --mx-border: oklch(0.52 0.21 29); --mx-next: oklch(0.55 0.1 55);
+  --mx-out: oklch(0.95 0.01 70 / 0.7); --mx-shade: oklch(0.85 0.015 60); --mx-stage: oklch(0.9 0.012 65); --mx-ground: oklch(0.85 0.015 60);
+  --mx-grid: oklch(0.25 0.02 40); --mx-text: oklch(0.2 0.02 40); --mx-muted: oklch(0.4 0.025 50); --mx-halo: oklch(0.97 0.008 75); --mx-badge: oklch(0.96 0.008 75);
+}
+@supports not (color: oklch(0 0 0)) {
+  [data-theme="light"] .mapx {
+    --mx-table: #2a68b0; --mx-spawn: #9a6c10; --mx-vault: #20679a; --mx-portal: #7234a8; --mx-airdrop: #b05a1a; --mx-collapse: #b52a22;
+    --mx-unseal: #9a8418; --mx-trap: #a52a22; --mx-soul: #1f7080; --mx-border: #b52a22; --mx-next: #9a6a48;
+    --mx-out: rgba(245, 239, 232, .7); --mx-shade: #d8cfc7; --mx-stage: #e6ded6; --mx-ground: #d8cfc7; --mx-grid: #2c211b; --mx-text: #221812; --mx-muted: #55463c;
+    --mx-halo: #f7f2ec; --mx-badge: #f4efe9;
   }
 }
 
