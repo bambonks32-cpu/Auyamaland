@@ -5,6 +5,9 @@
   const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  /* a colour token as [r, g, b] (0-255), whatever notation theme.css writes it in (OKLCH, hex) */
+  const rgbCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function rgb(n) { rgbCtx.fillStyle = '#000'; rgbCtx.fillStyle = cssv(n) || '#000'; rgbCtx.clearRect(0, 0, 1, 1); rgbCtx.fillRect(0, 0, 1, 1); const d = rgbCtx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; }
 
   /* ---------- tooltips: data-tip="Title|line|line", data-tc = title colour ---------- */
   const tip = h('div', 'tip'); tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
@@ -116,8 +119,9 @@
     10: { glow: '#2e3550', fx: ['rain', 'flash'] }, 11: { glow: '#a02626', fx: ['stars', 'beam'] }, 12: { glow: '#8c1c1c', fx: ['ash'] },
     13: { glow: '#5a1420', fx: ['ash', 'fog'] }, 14: { glow: '#b01a1a', fx: ['moon', 'redrain'] } };
   function Sky(cv) { const x = cv.getContext('2d'); let W = 0, H = 0, night = 1, P = [], t = 0, flash = 0; const R = Math.random;
-    function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0); seed(); }
-    function seed() { const fx = NIGHTS[night].fx; P = [];
+    function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (W && Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 120) return; W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0); seed(); }
+    let skyBg = '';
+    function seed() { const fx = NIGHTS[night].fx; P = []; skyBg = getComputedStyle(cv).getPropertyValue('--bg').trim();
       if (fx.includes('stars')) for (let i = 0; i < W * H / 4000; i++) P.push({ k: 'star', x: R() * W, y: R() * H * .7, r: R() * 1.2 + .3, p: R() * 6 });
       if (fx.includes('sparks') || fx.includes('embers')) for (let i = 0; i < 50; i++) P.push({ k: 'ember', x: R() * W, y: R() * H, v: .3 + R() * .6, r: R() * 1.6 + .6, p: R() * 6 });
       if (fx.includes('flies')) for (let i = 0; i < 26; i++) P.push({ k: 'fly', x: R() * W, y: H * (.5 + R() * .5), p: R() * 6 });
@@ -125,7 +129,7 @@
       if (fx.includes('rain') || fx.includes('redrain')) for (let i = 0; i < W / 4; i++) P.push({ k: 'rain', x: R() * W, y: R() * H, v: 7 + R() * 5, red: fx.includes('redrain') });
       if (fx.includes('ash')) for (let i = 0; i < 70; i++) P.push({ k: 'ash', x: R() * W, y: R() * H, v: .3 + R() * .5, p: R() * 6 });
       if (fx.includes('fog')) for (let i = 0; i < 7; i++) P.push({ k: 'fog', x: R() * W, y: H * (.45 + R() * .5), r: 120 + R() * 180, v: .1 + R() * .2 }); }
-    function frame() { t++; const N = NIGHTS[night], fx = N.fx, bg = cssv('--bg') || '#15100c';
+    function frame() { t++; const N = NIGHTS[night], fx = N.fx, bg = skyBg || '#0f0907';
       x.fillStyle = bg; x.fillRect(0, 0, W, H);
       let g = x.createRadialGradient(W / 2, -H * .1, 0, W / 2, -H * .1, Math.max(W, H) * .8); g.addColorStop(0, N.glow + '55'); g.addColorStop(1, N.glow + '00'); x.fillStyle = g; x.fillRect(0, 0, W, H);
       if (fx.includes('moon')) { const mx = W * .78, my = H * .28; g = x.createRadialGradient(mx, my, 0, mx, my, 160); g.addColorStop(0, '#d0303066'); g.addColorStop(1, '#d0303000'); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -141,8 +145,14 @@
         else if (p.k === 'fog') { if (!reduce) p.x += p.v; if (p.x - p.r > W) p.x = -p.r; const gg = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); gg.addColorStop(0, 'rgba(160,150,170,.07)'); gg.addColorStop(1, 'rgba(160,150,170,0)'); x.fillStyle = gg; x.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } }
       if (fx.includes('flash') && !reduce) { if (!flash && R() < .004) flash = 6; if (flash) { x.fillStyle = 'rgba(220,225,255,' + flash * .025 + ')'; x.fillRect(0, 0, W, H); flash--; } } }
     function setNight(n) { night = Math.max(1, Math.min(14, n || 1)); seed(); frame(); }
-    size(); addEventListener('resize', size); frame(); if (!reduce) setInterval(frame, 40);
+    /* about 25 frames a second, and none while the sky is off screen or the tab is hidden; without motion, one still frame */
+    let seen = true, last = 0, running = false;
+    function loop(now) { if (!seen || document.hidden) { running = false; return; } requestAnimationFrame(loop); if (now - last < 38) return; last = now; frame(); }
+    const go = () => { if (!running && !reduce && seen && !document.hidden) { running = true; requestAnimationFrame(loop); } };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; go(); }).observe(cv);
+    document.addEventListener('visibilitychange', go);
+    size(); addEventListener('resize', () => { size(); frame(); }); frame(); go();
     return { setNight }; }
 
-  window.UI = { h, esc, cssv, loadImg, texAny, animTex, RELIC, SLOTS, silhouette, verb, slot, itemName, headCanvas, skinHead, Sky, langReady, ROMAN };
+  window.UI = { h, esc, cssv, rgb, loadImg, texAny, animTex, RELIC, SLOTS, silhouette, verb, slot, itemName, headCanvas, skinHead, Sky, langReady, ROMAN };
 })();

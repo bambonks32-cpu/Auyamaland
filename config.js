@@ -15,5 +15,11 @@ window.AUY_CONFIG = {
 
   /* the map: false draws blank parchment under the announced places (nothing on it pretends to be the real world);
      true draws invented terrain, as in the samples. */
-  invented_terrain: false
+  invented_terrain: false,
+
+  /* death notices (push.js, sw.js): the public half of the server's VAPID key pair. Public by design; the private
+     half stays with the server that sends the notices. */
+  vapid_public_key: 'BHVSh2h9PFSB2iUEzqSurGG7vA9IOFGtAXoyeyfOXLs1MklDxCP9iVSK_TJWpEUr26GuiMetse6BztxutFOJ_aI'
 };
+/* the same key under its own name */
+window.VAPID_PUBLIC_KEY = window.AUY_CONFIG.vapid_public_key;
