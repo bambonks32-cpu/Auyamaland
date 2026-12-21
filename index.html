@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="relics.css">
+<link rel="stylesheet" href="map.css">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -89,20 +90,12 @@
   </section>
 
   <section id="mapa" class="wrap sec">
-    <div class="pair">
-      <div>
-        <div class="sec-head" data-reveal><div class="t"><h2>El mapa</h2><p class="muted">Solo lo que se ha anunciado.</p></div></div>
-        <div class="card mapcard">
-          <canvas id="map" width="128" height="128" aria-label="Mapa con lo anunciado"></canvas>
-          <div class="cap"><span class="meta" id="mapsize"></span><span class="meta" id="mapscale"></span></div>
-          <div class="faint" id="mapnext" style="font-size:13px"></div>
-        </div>
-      </div>
-      <div>
-        <div class="sec-head" data-reveal style="--d:120"><div class="t"><h2>Tu sombra</h2><p class="muted">Solo tú la ves.</p></div></div>
-        <div class="card shadow" id="sombra"></div>
-        <div class="push" id="push" hidden></div>
-      </div>
+    <div class="sec-head" data-reveal><div class="t"><h2>El mapa</h2><p class="muted">Solo lo que se ha anunciado.</p></div></div>
+    <div class="mapx" id="mapview"><noscript><p class="muted">El mapa necesita JavaScript.</p></noscript></div>
+    <div class="map-shadow">
+      <div class="sec-head" data-reveal><div class="t"><h2>Tu sombra</h2><p class="muted">Solo tú la ves.</p></div></div>
+      <div class="card shadow" id="sombra"></div>
+      <div class="push" id="push" hidden></div>
     </div>
   </section>
 
