@@ -5,6 +5,9 @@
   const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  /* a colour token as [r, g, b] (0-255), whatever notation theme.css writes it in (OKLCH, hex) */
+  const rgbCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function rgb(n) { rgbCtx.fillStyle = '#000'; rgbCtx.fillStyle = cssv(n) || '#000'; rgbCtx.clearRect(0, 0, 1, 1); rgbCtx.fillRect(0, 0, 1, 1); const d = rgbCtx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; }
 
   /* ---------- tooltips: data-tip="Title|line|line", data-tc = title colour ---------- */
   const tip = h('div', 'tip'); tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
@@ -144,5 +147,5 @@
     size(); addEventListener('resize', size); frame(); if (!reduce) setInterval(frame, 40);
     return { setNight }; }
 
-  window.UI = { h, esc, cssv, loadImg, texAny, animTex, RELIC, SLOTS, silhouette, verb, slot, itemName, headCanvas, skinHead, Sky, langReady, ROMAN };
+  window.UI = { h, esc, cssv, rgb, loadImg, texAny, animTex, RELIC, SLOTS, silhouette, verb, slot, itemName, headCanvas, skinHead, Sky, langReady, ROMAN };
 })();

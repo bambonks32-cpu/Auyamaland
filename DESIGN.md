@@ -1,0 +1,105 @@
+# Auyamaland 3: design system
+
+The website of a 14-night Minecraft anarchy season. It reads like the game's own title screen after dark: warm black, blood crimson, ember gold, the Minecraft pixel font for names and numbers. Everything here is a token in `theme.css`; read them with `var()`, never copy a value.
+
+## 1. Atmosphere
+
+- Night, not neon. The page is burnt-wood black with a red cast. Light comes from a few things that matter: the state of the world, a countdown, a relic's name, a live number.
+- Menace through restraint. One red thing per view does more than ten. Crimson is for danger and the main action, gold for highlighted facts. Most of the page is muted brown-grey type on darkness.
+- Info floats. Text sits on the dark with space around it; boxes appear only where they group something (a form, an inventory, a post). Borders are hairlines (`--glass-edge`, `--edge-soft`), never heavy frames.
+- Texture, not decoration: a fixed film-grain layer over the page, a vignette in the hero, embers in the sky canvas. No gradient washes as filler, no glassmorphism stacks, no emoji.
+- Two looks. `data-theme="dark"` (default) and `data-theme="light"` on `<html>`. Light is ash and bone with the same crimson and a darker gold; it must read as the same place by day.
+
+## 2. Colour (OKLCH, hex fallback inside `@supports not (color: oklch(0 0 0))`)
+
+| token | role | dark | light |
+|---|---|---|---|
+| `--bg` | the page | oklch(0.145 0.012 40) | oklch(0.925 0.009 62) |
+| `--bg-2` | bands: under the hero, the footer | oklch(0.165 0.014 40) | oklch(0.895 0.012 58) |
+| `--panel` | cards, popovers | oklch(0.19 0.017 42) | oklch(0.968 0.006 68) |
+| `--panel-2` | raised: hover, inputs, slots | oklch(0.235 0.022 44) | oklch(0.88 0.014 58) |
+| `--edge` | borders you must see | oklch(0.32 0.03 48) | oklch(0.79 0.022 55) |
+| `--edge-soft` | dividers inside cards | oklch(0.245 0.02 45) | oklch(0.87 0.015 58) |
+| `--text` | body and titles | oklch(0.925 0.02 70) | oklch(0.2 0.018 45) |
+| `--muted` | secondary text | oklch(0.74 0.03 62) | oklch(0.43 0.026 48) |
+| `--faint` | small print (4.5:1 on `--bg`) | oklch(0.6 0.028 56) | oklch(0.5 0.025 50) |
+| `--on-accent` | text on crimson | oklch(0.975 0.012 75) | oklch(0.98 0.01 75) |
+| `--gold` | highlighted facts: countdowns, relic names, numbers | oklch(0.84 0.15 80) | oklch(0.5 0.11 68) |
+| `--blood` | closed, danger, the last night, errors | oklch(0.64 0.225 29) | oklch(0.53 0.2 29) |
+| `--crimson` | the one filled button, glows | oklch(0.46 0.18 27) | oklch(0.47 0.18 27) |
+| `--pumpkin` / `--pumpkin-hi` | the season's progress, tonight | oklch(0.64 0.16 45) / (0.71 0.16 48) | (0.56 0.16 45) / (0.62 0.17 47) |
+| `--ok` | open, online | oklch(0.8 0.19 140) | oklch(0.48 0.15 145) |
+| `--xp` | experience | oklch(0.87 0.2 131) | oklch(0.5 0.13 132) |
+| `--discord` | the Discord mark only | oklch(0.6 0.2 274) | oklch(0.5 0.19 274) |
+| `--tier-table/found/ceiling/commons` | where an enchantment level comes from | blue / green / rose / orchid | darker of each |
+
+Derived, theme-aware: `--glass` (translucent panel), `--glass-edge` (hairline), `--scrim`, `--sh-1..3` (shadows), `--glow-gold`, `--glow-blood`, `--glow-ok`.
+Measured: every text token passes 4.5:1 on `--bg` and `--panel` in both looks; `--on-accent` on `--crimson` is 7:1. Never put white on `--pumpkin` (3.3:1).
+Minecraft's own item-name colours (relic gold #FFAA00, cursed red, enchanted aqua) stay literal in tooltips and slots: they are game data, not theme.
+
+## 3. Type
+
+- `--font-display`: "MC", the Minecraft pixel font (font.js). Only at 16, 24, 32, 48, 64 or 96px so its pixels land on whole screen pixels. Names, numbers, section titles, the state sign. Never for paragraphs. `-webkit-font-smoothing: none` on it.
+- `--font-body`: Geist (Google Fonts, 400/500/600/700). Everything you read.
+
+| role | font | size / line-height | weight |
+|---|---|---|---|
+| sign (the world's state) | MC | 96px desktop, 64px tablet, 48px phone / 1 | 400 |
+| countdown digits | MC | 48px, 32px phone / 1 | 400, `tabular-nums` |
+| section title `h2` | MC | 32px, 24px phone / 1.15 | 400 |
+| card title `h3` | Geist | 1.0625rem / 1.3 | 600 |
+| body | Geist | 1rem / 1.6 | 400 |
+| UI text, buttons | Geist | 0.875rem / 1.4 | 500-600 |
+| caption, meta | Geist | 0.8125rem / 1.45 | 500 |
+| tag | Geist | 0.75rem / 1.3 | 600, sentence case, `letter-spacing: .02em` |
+
+Rules: sentence case everywhere (no all-caps labels, no eyebrow text over headings); `text-wrap: balance` on headings, `pretty` on paragraphs; `tabular-nums` on anything that counts; `…` not `...`; inputs at 16px on phones; 60-75 characters per line for prose.
+
+## 4. Shape, depth, motion
+
+- Radii: `--r-xs` 3px (slots, level chips), `--r-sm` 6px (buttons, inputs, tags), `--r` 10px (cards), `--r-lg` 16px (drawer, popovers), `--r-pill`.
+- Depth: cards sit flat with a hairline; only floating things (popovers, drawer, tooltip, the wall button) get `--sh-2`/`--sh-3`. Glows are for live states only (open, closed, current night).
+- Easing: `--ease-out` for arrivals and state changes, `--ease-in-out` for things moving between places, `--ease-spring` only for presses and pops.
+- Durations: `--t-fast` 140ms (hover, press), `--t` 280ms (tabs, toggles, popovers), `--t-slow` 600ms (drawer, big state change), `--t-reveal` 900ms (scroll reveals).
+- Press: `scale(.96)` over `--t-fast`. Popovers enter from `scale(.97)` + 8px toward their trigger; panels from `.98`. Exits are shorter than enters.
+- Scroll reveals (`[data-reveal]`, fx.js adds `.in`): opacity, 12px rise, 4px blur, once. Lists stagger 40-60ms per item, capped.
+- Looping motion: the sky canvas (paused off-screen and under reduced motion), the sign's slow glow, the live dot. Nothing else loops.
+- `prefers-reduced-motion: reduce`: no movement, blur or loops; opacity fades only; tickers jump to their value.
+
+## 5. Components
+
+- **Button** `.btn`: dark glass (`--glass`, 1px `--glass-edge`), Geist 600 14px. Hover: a crimson wash from the left, a 2px gold left edge, gold text (the game's dark button). `.btn.primary`: filled `--crimson`, `--on-accent` text, a slow sheen on hover; one per view. `.btn.discord`: dark glass with the mark in `--discord`. `.btn.sm`, `.btn.icon`.
+- **Tag** `.tag` (`.ok`, `.bad`, `.gold`): small pill, coloured text and edge, no fill. **Chip** `.chip`: muted pill for lists of things.
+- **Section heading** `.sec-head`: MC `h2`, a muted line under it, a crimson hairline that draws in on reveal. No eyebrow.
+- **Card** `.card`: `--panel` at rest with a hairline, a cursor spotlight on hover (fine pointers), lift 2px. Use only to group.
+- **Filters** `.filters`: a wrap of `.btn.sm` with `aria-pressed`; the pressed one is filled `--text` on `--bg`. Counts in `.n`.
+- **Switch** `.switch`: native checkbox, 40x24 track, crimson when on.
+- **Tooltip** `.tip`: `--panel` glass, `--sh-2`, title in its `--tc` colour, 150ms fade.
+- **Slot** `.slot`: a recessed square like the game's inventory (inner shadow, `--panel-2`), item art pixelated at 70%.
+- **Skeleton** `.skel`: `--panel-2` block with a slow sheen; give it a size.
+- **Drawer** `.drawer`, **account popover** `.acc`: `--bg`/`--panel`, `--r-lg`, `--sh-3`, `overscroll-behavior: contain`.
+
+## 6. Layout
+
+- Content width `--wrap` 1120px, gutters 16px (safe areas included). Sections 96px apart on desktop, 64px on phones.
+- The hero is the sky canvas, full width, about 88% of the first screen: logo, then the state sign (word, when, countdown), then the actions. Everything centred there; everything else starts-aligned.
+- Sticky top bar 60px with `backdrop-filter`; sections carry `scroll-margin-top: 80px`.
+- Breakpoints: 980px (two columns become one), 760px (phone: menu button, smaller pixel sizes), 420px.
+
+## 7. Do
+
+- Say the state of the world first and biggest: Cerrado, Abierto, Sin respuesta, Terminó.
+- Name things plainly in Spanish (neutral Latin American): "Abre hoy a las 7:00pm", not a slogan.
+- Keep 12-hour times (`9:40pm`) and season days (1-14).
+- Let numbers count up once when they first appear; keep them `tabular-nums`.
+- Redraw canvases on `document` event `auy:theme`. Canvas code that needs numbers gets them with `UI.rgb('--token')` ([r, g, b]); `UI.cssv('--token')` gives the CSS string (OKLCH), which canvas `fillStyle` accepts.
+- Test both looks and a 360px phone.
+
+## 8. Don't
+
+- No all-caps labels, eyebrows over headings, "A · B · C" strings as decoration, or `→` on buttons.
+- No second filled button in a view, no Discord-blue fill.
+- No new hex in component CSS: add or reuse a token.
+- No `transition: all`, no animation that never ends except the three listed above.
+- No text over a busy image without a scrim; no pure #000 or #fff surfaces.
+- Never suggest what an undiscovered relic is or where hidden places are (the season's rules).

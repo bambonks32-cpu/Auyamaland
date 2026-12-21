@@ -110,7 +110,7 @@
 
   /* ---------- the map ---------- */
   const cv = $('#map'); let marks = [];
-  const rgbOf = n => { const v = U.cssv(n) || '#000000'; return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)]; };
+  const rgbOf = n => U.rgb(n);
   function drawMap() { const L = S.live; if (!L) return; const B = L.border || { center_x: 0, center_z: 0, size: 1700 };
     const bpp = [2, 4, 8, 16].find(b => 128 * b >= B.size * 1.08) || 16;
     marks = MCMap.draw(cv, { cx: B.center_x, cz: B.center_z, bpp }, { data: L, world: S.world, terrain: !!C.invented_terrain, edge: rgbOf('--bg'), paper: [rgbOf('--panel-2'), rgbOf('--edge-soft'), rgbOf('--edge')],
