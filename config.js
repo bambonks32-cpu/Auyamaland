@@ -8,7 +8,10 @@ window.AUY_CONFIG = {
   email_domain: 'players.auyamaland.invalid',
 
   /* true while a new version of the mod is on its way: the site says so and nothing can be downloaded */
-  mod_updating: true,
+  mod_updating: false,
+
+  /* the players' jar in this folder: what the download button gives (tools/season/publish-update.sh keeps it) */
+  mod_file: 'auyamaland-1.1.0.jar',
 
   /* what players type in Minecraft's multiplayer list; shown in the install guide */
   server_address: '',
