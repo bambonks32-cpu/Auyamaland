@@ -301,11 +301,12 @@
       b.onclick = () => { sort.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); top = i === 1; draw(); }; });
     box.appendChild(sort); const feed = h('div'); feed.style.cssText = 'display:grid;gap:12px'; box.appendChild(feed);
     const more = h('button', 'btn', 'Ver más'); more.type = 'button'; box.appendChild(more);
-    let posts = [], page = 0;
+    let posts = [], page = 0, faces = {};
     function draw() { feed.innerHTML = ''; if (!posts.length) feed.innerHTML = '<p class="muted">Nadie ha escrito todavía.</p>'; (top ? posts.slice().sort((a, b) => b.likes - a.likes) : posts).forEach(p => feed.appendChild(postEl(p))); }
-    async function list(reset) { if (reset) { posts = []; page = 0; } try { const got = await fetchPosts(page); posts = posts.concat(got); more.hidden = got.length < PAGE; draw(); } catch (e) { feed.innerHTML = '<p class="muted">No se pudo leer el muro.</p>'; more.hidden = true; } }
+    async function list(reset) { if (reset) { posts = []; page = 0; } try { const [got, fc] = await Promise.all([fetchPosts(page), publicDoc('faces')]); if (fc && fc.data && fc.data.faces) faces = fc.data.faces; posts = posts.concat(got); more.hidden = got.length < PAGE; draw(); } catch (e) { feed.innerHTML = '<p class="muted">No se pudo leer el muro.</p>'; more.hidden = true; } }
     more.onclick = () => { page++; list(false); };
-    function postEl(p) { const d = h('article', 'card post'); d.appendChild(U.headCanvas(p.anonymous ? '' : p.author || ''));
+    function postEl(p) { const d = h('article', 'card post'); /* an anonymous post has a shadow's face, as the game draws one */
+      d.appendChild(p.anonymous || !p.author ? U.skinHead('textures/shadow-skin.png', '') : p.mine && signedIn() && S.profile ? U.skinHead(skinUrl(), p.author) : U.faceHead(faces[p.author], p.author));
       const b = h('div'); b.style.minWidth = '0'; b.innerHTML = '<div class="hd">' + who(p) + '<span class="meta">' + stamp(p.created_at) + (p.edited_at ? ' · editado' : '') + '</span></div>';
       if (p.body) { const t = h('div', 'body'); t.textContent = p.body; b.appendChild(t); }
       if ((p.images || []).length) { const ph = h('div', 'photos' + (p.images.length === 1 ? ' one' : '')); p.images.forEach(n => { const a = h('a'); a.href = photoUrl(n); a.target = '_blank'; a.rel = 'noopener'; const im = h('img'); im.src = photoUrl(n); im.alt = 'Foto'; im.loading = 'lazy'; a.appendChild(im); ph.appendChild(a); }); b.appendChild(ph); }

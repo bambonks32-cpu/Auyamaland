@@ -110,6 +110,10 @@
   function skinHead(url, name) { const c = headCanvas(name); if (url) { const im = new Image(); im.crossOrigin = 'anonymous';
       im.onload = () => { const x = c.getContext('2d'); x.clearRect(0, 0, 8, 8); x.drawImage(im, 8, 8, 8, 8, 0, 0, 8, 8); x.drawImage(im, 40, 8, 8, 8, 0, 0, 8, 8); }; im.src = url; } return c; }
 
+  /* somebody else's: f is their entry in the public document "faces" ({ face: an 8x8 picture } or { v: 'steve' | 'alex' }); without one, the drawn head */
+  function faceHead(f, name) { if (!f || !f.face) return skinHead(f ? 'textures/minecraft/entity/' + (f.v === 'alex' ? 'alex' : 'steve') + '.png' : null, name);
+    const c = headCanvas(name), im = new Image(); im.onload = () => { const x = c.getContext('2d'); x.clearRect(0, 0, 8, 8); x.drawImage(im, 0, 0); }; im.src = f.face; return c; }
+
   /* ---------- the hero's sky: a soft glow and a few moving things, one look per night ---------- */
   const NIGHTS = {
     1: { glow: '#c0622b', fx: ['stars', 'sparks'] }, 2: { glow: '#6b3fa0', fx: ['stars'] }, 3: { glow: '#c0622b', fx: ['stars', 'beam'] },
@@ -154,5 +158,5 @@
     size(); addEventListener('resize', () => { size(); frame(); }); frame(); go();
     return { setNight }; }
 
-  window.UI = { h, esc, cssv, rgb, loadImg, texAny, animTex, RELIC, slot, itemName, headCanvas, skinHead, Sky, langReady, ROMAN };
+  window.UI = { h, esc, cssv, rgb, loadImg, texAny, animTex, RELIC, slot, itemName, headCanvas, skinHead, faceHead, Sky, langReady, ROMAN };
 })();
