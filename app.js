@@ -345,13 +345,14 @@
     cats.forEach((c, i) => { const b = h('button', 'btn sm', esc(c.name)); b.type = 'button'; b.onclick = () => { nav.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); show(c); }; nav.appendChild(b); if (!i) b.click(); }); }
 
   function renderPlay(box) { const s = S.status || {}, v = s.mod_version || '1.0.0', jar = 'auyamaland-' + v + '.jar';
-    box.innerHTML = '<div><h2>Para jugar</h2><p class="muted" style="margin-top:6px">Minecraft 1.16.5 con Fabric y un solo archivo.</p></div><ol class="steps">' +
+    box.innerHTML = '<div><h2>Para jugar</h2><p class="muted" style="margin-top:6px">Minecraft 1.16.5 con Fabric y un solo archivo.</p></div>' +
+      (C.mod_updating ? '<div class="card updating" role="status"><strong>El mod se está actualizando ahora mismo</strong><p class="muted">La versión anterior está desactualizada y ya no se descarga. Vuelve pronto por la nueva.</p></div>' : '') + '<ol class="steps">' +
       '<li><strong>Instala Fabric Loader</strong> para Minecraft 1.16.5 desde <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener">fabricmc.net</a>.</li>' +
       '<li><strong>Descarga ' + esc(jar) + '</strong> y ponlo en la carpeta <code>mods</code>. Es lo único que necesitas.</li>' +
       '<li><strong>Abre el juego</strong> con el perfil de Fabric 1.16.5' + (C.server_address ? ' y entra a <code>' + esc(C.server_address) + '</code>' : '') + '.</li>' +
       '<li><strong>Crea tu contraseña</strong> la primera vez que entres. Con ella entras también aquí.</li>' +
       '<li><strong>Si el juego dice que tu versión es vieja</strong>, descarga el archivo otra vez.</li></ol>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (s.download ? '<a class="btn primary" href="' + esc(s.download) + '" target="_blank" rel="noopener">Descargar ' + esc(jar) + '</a>' : '<button class="btn primary" disabled>El enlace todavía no está</button>') +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (C.mod_updating ? '<button class="btn primary" disabled>Descarga en pausa</button>' : s.download ? '<a class="btn primary" href="' + esc(s.download) + '" target="_blank" rel="noopener">Descargar ' + esc(jar) + '</a>' : '<button class="btn primary" disabled>El enlace todavía no está</button>') +
       '<a class="btn discord" href="' + esc(s.discord || 'unirse.html') + '" target="_blank" rel="noopener">Discord</a></div>'; }
 
   /* ---------- new posts on the wall since this browser last opened it ---------- */
@@ -379,6 +380,7 @@
   window.AUY = { sb, demo: DEMO, S, session: () => S.session, signedIn };
 
   /* ---------- start ---------- */
+  if (C.mod_updating) { const u = h('p', 'upd', 'El mod se está actualizando ahora mismo. Pronto habrá una versión nueva para descargar.'); u.setAttribute('role', 'status'); document.querySelector('.hero-in').prepend(u); }
   renderAv(); renderSombra(); renderFoot(); renderClock(); sky.setNight(1);
   await Promise.all([loadStatus(), loadBoard(), loadMap(), loadBooks(), loadMech(), loadSettings(), U.langReady]);
   await loadPrivate();

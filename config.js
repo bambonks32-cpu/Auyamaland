@@ -7,6 +7,9 @@ window.AUY_CONFIG = {
   /* the email_domain line of the server's supabase.txt */
   email_domain: 'players.auyamaland.invalid',
 
+  /* true while a new version of the mod is on its way: the site says so and nothing can be downloaded */
+  mod_updating: true,
+
   /* what players type in Minecraft's multiplayer list; shown in the install guide */
   server_address: '',
 

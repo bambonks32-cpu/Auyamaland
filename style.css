@@ -631,3 +631,8 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end
   .skel { animation: none; }
   .drawer, .scrim, .btn { transition: none; }
 }
+
+/* while a new version of the mod is on its way (config.js mod_updating) */
+.upd { justify-self: center; align-self: center; margin: 0 auto 14px; padding: 8px 14px; max-width: 60ch; text-align: center; font-weight: 600; text-wrap: balance; color: var(--gold); background: var(--glass); border: 1px solid color-mix(in oklab, var(--gold) 40%, var(--glass-edge)); border-radius: var(--r); }
+.updating { padding: 14px 16px; display: grid; gap: 4px; border-color: color-mix(in oklab, var(--gold) 45%, var(--glass-edge)); }
+.updating strong { color: var(--gold); }
