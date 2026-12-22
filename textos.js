@@ -2,6 +2,18 @@
    Item names: the site uses lang/minecraft.json and lang/auyamaland.json when they exist (LEEME.md says where to
    get them); the names below are only the fallback. */
 window.TXT = {
+  /* the relic in one line, over its tooltip */
+  reliquias_resumen: {
+    wanderer: 'Reliquia de movilidad: corres más, saltas más y tu carrera se convierte en un golpe fuerte o en defensa.',
+    stalker: 'Reliquia de sigilo: nadie te oye y pegas el doble por la espalda.',
+    devils_compass: 'Reliquia de rastreo: te señala dónde está el jugador más cercano.',
+    disabler: 'Reliquia contra reliquias: tus golpes apagan la del rival y no lo dejan curarse con comida ni pociones.',
+    dark_skull: 'Reliquia de daño en pareja: pegas más fuerte cerca de quien lleva la Calavera clara.',
+    light_skull: 'Reliquia de defensa en pareja: aguantas mucho más cerca de quien lleva la Calavera oscura.',
+    second_life: 'Reliquia de supervivencia: te salva de morir, como un tótem que se recarga.',
+    berserker: 'Reliquia de daño: pegas mucho más fuerte por unos segundos y después quedas débil.',
+    blood_pact: 'Reliquia de apoyo: proteges a otro jugador y lo pagas con tu comida.'
+  },
   /* what each relic does, as a game tooltip: blocks of [when, how long (or ''), [effects]]. Shown on discovered relics only. Seconds and blocks are the season world's
      relic-tuning.txt values: change them here if they change there. Never hint at hidden interactions. */
   reliquias: {
