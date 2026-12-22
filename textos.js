@@ -2,17 +2,18 @@
    Item names: the site uses lang/minecraft.json and lang/auyamaland.json when they exist (LEEME.md says where to
    get them); the names below are only the fallback. */
 window.TXT = {
-  /* what each relic does: plain, no numbers. Shown on discovered relics only. */
+  /* what each relic does, stated plainly. Shown on discovered relics only. Seconds and blocks are the season world's
+     relic-tuning.txt values: change them here if they change there. Never hint at hidden interactions. */
   reliquias: {
-    wanderer: 'Se carga mientras te mueves, y la carga es velocidad. Llena, se gasta de una vez: en un golpe mucho más fuerte, o en aguantar un golpe sin que te empujen. También: saltas más alto, saltas otra vez en el aire y las caídas no te hacen daño.',
-    stalker: 'Todo lo que haces queda en silencio, para los demás y para ti: pasos, golpes, bloques, comer, recibir daño. Te da velocidad y oscurece los bordes de tu vista.',
-    devils_compass: 'Cada pocos segundos fija dónde está el jugador más cercano, y la aguja apunta a ese lugar hasta la siguiente fijación. Nunca dice la distancia. Mientras rastrea, brillas para todos.',
-    disabler: 'Tus golpes apagan la reliquia y los objetos malditos de quien golpeas, durante mucho más tiempo del que tarda en recargarse.',
-    dark_skull: 'Fuerza, mientras quien lleva la Calavera clara esté cerca.',
-    light_skull: 'Corazones extra que se rellenan solos y menos daño recibido, mientras quien lleva la Calavera oscura esté cerca.',
-    second_life: 'Un golpe que te mataría te cura en su lugar y te deja resistente un momento. Se recarga cuando recuperas toda tu vida.',
-    berserker: 'Un rato de fuerza enorme. Después, un rato de lentitud y debilidad.',
-    blood_pact: 'Te ata a otro jugador. Mientras estén cerca, parte del daño que recibe lo pagas tú con hambre, nunca con vida, y tú recibes menos daño.'
+    wanderer: 'Al moverte acumula carga, y la carga te hace correr hasta un 40% más rápido. Se llena en unos 12 segundos de viaje; quieto, se pierde en unos 5.\nSi golpeas con carga, la gastas toda: ese golpe hace hasta el doble de daño.\nSi te golpean o te detienes con carga, también se gasta: 10 segundos de Resistencia (hasta nivel III) y nadie te empuja.\nSiempre: saltas más alto, puedes saltar otra vez en el aire y no recibes daño por caída.',
+    stalker: 'Nadie oye nada de lo que haces: ni pasos, ni bloques, ni comida, ni golpes. Funciona todo el tiempo que la lleves.\nTe mueves un 15% más rápido y tus golpes por la espalda hacen el doble de daño.\nLas pociones de invisibilidad te duran el doble y no dejan partículas, pero tu armadura y lo que lleves en la mano se siguen viendo.\nA cambio: los bordes de tu vista se oscurecen.',
+    devils_compass: 'Apunta a donde estaba el jugador más cercano, si está a 100 bloques o menos. Se actualiza cada 10 segundos, más lento en invierno.\nSe activa con el cráneo de un jugador: clic derecho con el cráneo en la mano principal y la brújula en la secundaria. Cada cráneo dura 2 minutos.\nNo dice a qué distancia está y no funciona en el Nether.\nA cambio: mientras rastrea, brillas a la vista de todos, y hasta 30 segundos después.',
+    disabler: 'Al golpear a un jugador apagas su reliquia y casi todos sus objetos malditos durante 45 segundos.\nAdemás, durante 8 segundos no puede comer ni beber pociones.\nSe recarga en 15 segundos.',
+    dark_skull: 'Tus golpes cuerpo a cuerpo hacen un 50% más de daño, mientras quien lleva la Calavera clara esté a 60 bloques o menos.\nA cambio: mientras estén unidos, ninguno puede quitarse su calavera, y si uno muere, muere también el otro.\nSi se separan, las calaveras quedan bloqueadas 30 segundos: no se pueden poner ni quitar.',
+    light_skull: 'Te da 6 corazones extra que se rellenan cada 6 segundos, y Resistencia I (20% menos de daño), mientras quien lleva la Calavera oscura esté a 60 bloques o menos.\nA cambio: mientras estén unidos, ninguno puede quitarse su calavera, y si uno muere, muere también el otro.\nSi se separan, las calaveras quedan bloqueadas 30 segundos: no se pueden poner ni quitar.',
+    second_life: 'Un golpe que te mataría te devuelve toda la vida y lanza lejos a quienes estén a 5 bloques o menos.\nDespués tienes 15 segundos de Resistencia II (40% menos de daño) y 6 corazones extra.\nSe recarga cuando, después de otra herida, recuperas toda tu vida, y nunca antes de esos 15 segundos.\nNo te salva del vacío.',
+    berserker: 'Se activa con clic derecho y dura 16 segundos: tus golpes cuerpo a cuerpo hacen un 75% más de daño, tienes Velocidad I, nadie te empuja y tus golpes tampoco empujan.\nA cambio: al terminar quedas 15 segundos con Lentitud II y Debilidad II, que la leche no quita. Si te la quitas de la mano antes de tiempo, empiezan en ese momento.\nPuedes volver a activarla cuando pasan esos 15 segundos.',
+    blood_pact: 'Clic derecho en un jugador para unirte a él. Mientras esté a 35 bloques o menos, recibe la mitad del daño.\nTú también ganas: Resistencia II (40% menos de daño) mientras esté cerca.\nA cambio: pagas su otra mitad con hambre, nunca con vida, y con 3 segundos de Lentitud II por golpe. Sin comida, deja de protegerlo.\nDura hasta que lo golpeas, lo sueltas (agachado y clic derecho) u otro se pone el pergamino. Después de romperlo hay que esperar 1 minuto para unirte a alguien.'
   },
 
   /* the season bar and the clock: what each night brings: [hour, what, one line on what it is] */
