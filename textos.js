@@ -7,7 +7,7 @@ window.TXT = {
     wanderer: 'Reliquia de movilidad: corres más, saltas más y tu carrera se convierte en un golpe fuerte o en defensa.',
     stalker: 'Reliquia de sigilo: nadie te oye y pegas el doble por la espalda.',
     devils_compass: 'Reliquia de rastreo: te señala dónde está el jugador más cercano.',
-    disabler: 'Reliquia contra reliquias: tus golpes apagan la del rival y no lo dejan curarse con comida ni pociones.',
+    disabler: 'Reliquia de anulación: tus golpes apagan la reliquia y los objetos malditos del rival, y no lo dejan curarse con comida ni pociones.',
     dark_skull: 'Reliquia de daño en pareja: pegas más fuerte cerca de quien lleva la Calavera clara.',
     light_skull: 'Reliquia de defensa en pareja: aguantas mucho más cerca de quien lleva la Calavera oscura.',
     second_life: 'Reliquia de supervivencia: te salva de morir, como un tótem que se recarga.',
