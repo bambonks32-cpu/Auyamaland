@@ -2,18 +2,56 @@
    Item names: the site uses lang/minecraft.json and lang/auyamaland.json when they exist (LEEME.md says where to
    get them); the names below are only the fallback. */
 window.TXT = {
-  /* what each relic does, stated plainly. Shown on discovered relics only. Seconds and blocks are the season world's
+  /* what each relic does, as a game tooltip: blocks of [when, how long (or ''), [effects]]. Shown on discovered relics only. Seconds and blocks are the season world's
      relic-tuning.txt values: change them here if they change there. Never hint at hidden interactions. */
   reliquias: {
-    wanderer: 'Al moverte acumula carga, y la carga te hace correr hasta un 40% más rápido. Se llena en unos 12 segundos de viaje; quieto, se pierde en unos 5.\nSi golpeas con carga, la gastas toda: ese golpe hace hasta el doble de daño.\nSi te golpean o te detienes con carga, también se gasta: 10 segundos de Resistencia (hasta nivel III) y nadie te empuja.\nSiempre: saltas más alto, puedes saltar otra vez en el aire y no recibes daño por caída.',
-    stalker: 'Nadie oye nada de lo que haces: ni pasos, ni bloques, ni comida, ni golpes. Funciona todo el tiempo que la lleves.\nTe mueves un 15% más rápido y tus golpes por la espalda hacen el doble de daño.\nLas pociones de invisibilidad te duran el doble y no dejan partículas, pero tu armadura y lo que lleves en la mano se siguen viendo.\nA cambio: los bordes de tu vista se oscurecen.',
-    devils_compass: 'Apunta a donde estaba el jugador más cercano, si está a 100 bloques o menos. Se actualiza cada 10 segundos, más lento en invierno.\nSe activa con el cráneo de un jugador: clic derecho con el cráneo en la mano principal y la brújula en la secundaria. Cada cráneo dura 2 minutos.\nNo dice a qué distancia está y no funciona en el Nether.\nA cambio: mientras rastrea, brillas a la vista de todos, y hasta 30 segundos después.',
-    disabler: 'Al golpear a un jugador apagas su reliquia y casi todos sus objetos malditos durante 45 segundos.\nAdemás, durante 8 segundos no puede comer ni beber pociones.\nSe recarga en 15 segundos.',
-    dark_skull: 'Tus golpes cuerpo a cuerpo hacen un 50% más de daño, mientras quien lleva la Calavera clara esté a 60 bloques o menos.\nA cambio: mientras estén unidos, ninguno puede quitarse su calavera, y si uno muere, muere también el otro.\nSi se separan, las calaveras quedan bloqueadas 30 segundos: no se pueden poner ni quitar.',
-    light_skull: 'Te da 6 corazones extra que se rellenan cada 6 segundos, y Resistencia I (20% menos de daño), mientras quien lleva la Calavera oscura esté a 60 bloques o menos.\nA cambio: mientras estén unidos, ninguno puede quitarse su calavera, y si uno muere, muere también el otro.\nSi se separan, las calaveras quedan bloqueadas 30 segundos: no se pueden poner ni quitar.',
-    second_life: 'Un golpe que te mataría te devuelve toda la vida y lanza lejos a quienes estén a 5 bloques o menos.\nDespués tienes 15 segundos de Resistencia II (40% menos de daño) y 6 corazones extra.\nSe recarga cuando, después de otra herida, recuperas toda tu vida, y nunca antes de esos 15 segundos.\nNo te salva del vacío.',
-    berserker: 'Se activa con clic derecho y dura 16 segundos: tus golpes cuerpo a cuerpo hacen un 75% más de daño, tienes Velocidad I, nadie te empuja y tus golpes tampoco empujan.\nA cambio: al terminar quedas 15 segundos con Lentitud II y Debilidad II, que la leche no quita. Si te la quitas de la mano antes de tiempo, empiezan en ese momento.\nPuedes volver a activarla cuando pasan esos 15 segundos.',
-    blood_pact: 'Clic derecho en un jugador para unirte a él. Mientras esté a 35 bloques o menos, recibe la mitad del daño.\nTú también ganas: Resistencia II (40% menos de daño) mientras esté cerca.\nA cambio: pagas su otra mitad con hambre, nunca con vida, y con 3 segundos de Lentitud II por golpe. Sin comida, deja de protegerlo.\nDura hasta que lo golpeas, lo sueltas (agachado y clic derecho) u otro se pone el pergamino. Después de romperlo hay que esperar 1 minuto para unirte a alguien.'
+    wanderer: [
+      ['Pasivo', '', ['Impulso de salto II', 'Doble salto en el aire', 'Sin daño por caída']],
+      ['Al moverte: acumulas carga', 'se llena en 12 s', ['Hasta +40% de velocidad', 'Quieto, la carga se pierde en 5 s']],
+      ['Al golpear con carga', 'un golpe', ['Hasta +100% de daño', 'Gasta toda la carga']],
+      ['Al recibir un golpe o detenerte con carga', '10 s', ['Hasta Resistencia III', 'No recibes retroceso', 'Gasta toda la carga']]
+    ],
+    stalker: [
+      ['Pasivo', 'mientras la lleves', ['+15% de velocidad', 'Nadie oye nada de lo que haces', '+100% de daño por la espalda', 'Tus pociones de invisibilidad duran el doble y no dejan partículas']],
+      ['Efectos secundarios', 'mientras la lleves', ['Bordes de la vista oscurecidos']]
+    ],
+    devils_compass: [
+      ['Al darle el cráneo de un jugador (clic derecho, cráneo en la mano principal)', '2 min por cráneo', ['Apunta a donde estaba el jugador más cercano', 'Alcance: 100 bloques', 'Se actualiza cada 10 s, más lento en invierno']],
+      ['Efectos secundarios', 'mientras rastrea y 30 s más', ['Brillas a la vista de todos']],
+      ['Límites', '', ['No indica la distancia', 'No funciona en el Nether']]
+    ],
+    disabler: [
+      ['Al golpear a un jugador', '45 s', ['Desactiva su reliquia', 'Desactiva casi todos sus objetos malditos']],
+      ['Además', '8 s', ['No puede comer ni beber pociones']],
+      ['Recarga', '15 s', []]
+    ],
+    dark_skull: [
+      ['Con la Calavera clara a 60 bloques o menos', 'mientras dure la unión', ['+50% de daño cuerpo a cuerpo']],
+      ['Efectos secundarios', 'mientras dure la unión', ['No puedes quitarte la calavera', 'Si uno de los dos muere, muere el otro']],
+      ['Al romperse la unión', '30 s', ['Las calaveras no se pueden poner ni quitar']]
+    ],
+    light_skull: [
+      ['Con la Calavera oscura a 60 bloques o menos', 'mientras dure la unión', ['+6 corazones extra, se rellenan cada 6 s', 'Resistencia I']],
+      ['Efectos secundarios', 'mientras dure la unión', ['No puedes quitarte la calavera', 'Si uno de los dos muere, muere el otro']],
+      ['Al romperse la unión', '30 s', ['Las calaveras no se pueden poner ni quitar']]
+    ],
+    second_life: [
+      ['Al recibir un golpe mortal', 'al instante', ['Recuperas toda la vida', 'Empuja a todos a 5 bloques o menos']],
+      ['Después', '15 s', ['Resistencia II', '+6 corazones extra']],
+      ['Recarga', 'mínimo 15 s', ['Recibe otra herida y recupera toda la vida']],
+      ['Límites', '', ['No te salva del vacío']]
+    ],
+    berserker: [
+      ['Al activar (clic derecho)', '16 s', ['+75% de daño cuerpo a cuerpo', 'Velocidad I', 'No recibes retroceso', 'Tus golpes no causan retroceso']],
+      ['Al finalizar', '15 s', ['Lentitud II', 'Debilidad II', 'La leche no los quita']],
+      ['Recarga', '15 s después de finalizar', []]
+    ],
+    blood_pact: [
+      ['Al unirte a un jugador (clic derecho sobre esa persona)', 'hasta romper el pacto', ['Recibe 50% menos de daño', 'Tú ganas Resistencia II', 'Alcance: 35 bloques']],
+      ['Efectos secundarios: cada golpe que recibe', '3 s', ['Lentitud II', 'Gastas comida; sin comida no hay protección']],
+      ['El pacto se rompe si', '', ['Golpeas a tu compañero', 'Lo sueltas (agachado + clic derecho)', 'Otro jugador se equipa el pergamino']],
+      ['Recarga al romperse', '60 s', []]
+    ]
   },
 
   /* the season bar and the clock: what each night brings: [hour, what, one line on what it is] */

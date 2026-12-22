@@ -287,11 +287,11 @@
       cap.style.removeProperty('--c');
       cap.innerHTML = '<h3 class="rq-cap-name is-veiled">' + (s.shape === '?' ? '?????????' : 'Sin descubrir') + '</h3><p class="rq-cap-desc">Sellada. Nadie la ha equipado todavía.</p>';
     } else {
-      const def = defOf(s.relic), who = holderOf(s), desc = (T.reliquias || {})[s.relic] || '', chain = s.custody || [];
+      const def = defOf(s.relic), who = holderOf(s), desc = (T.reliquias || {})[s.relic] || [], chain = s.custody || [];
       cap.style.setProperty('--c', def.g);
       let at = '';
       if (s.last_equipped && opts.relDay && opts.t12) { const t = opts.t12(s.last_equipped); if (t) at = 'Equipada por última vez ' + opts.relDay(s.last_equipped) + ' a las ' + t; }
-      cap.innerHTML = '<h3 class="rq-cap-name">' + esc(s.name) + '</h3>' + (desc ? '<p class="rq-cap-desc">' + esc(desc) + '</p>' : '') +
+      cap.innerHTML = '<h3 class="rq-cap-name">' + esc(s.name) + '</h3>' + (desc.length ? '<div class="rq-fx">' + desc.map(([when, time, list]) => '<div class="rq-fx-b"><p class="rq-fx-h">' + esc(when) + (time ? ' <span class="rq-fx-t">' + esc(time) + '</span>' : '') + '</p>' + (list.length ? '<ul>' + list.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + '</div>').join('') + '</div>' : '') +
         (who ? '<div class="rq-cap-who"><span class="rq-lab">La tiene</span><span class="rq-who" translate="no">' + esc(who) + '</span>' + (at ? '<span class="rq-at">' + esc(at) + '</span>' : '') + '</div>' : '') +
         (chain.length ? '<h4 class="rq-cap-h">Historial</h4><ol class="rq-chain">' + chain.slice().reverse().map((c, i) =>
           '<li class="act-' + esc(c.action) + (i === 0 ? ' is-now' : '') + '" style="--k:' + Math.min(i, 10) + '"><span class="rq-node" aria-hidden="true"></span>' +
