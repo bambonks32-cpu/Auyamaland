@@ -11,7 +11,7 @@ window.AUY_CONFIG = {
   mod_updating: false,
 
   /* the players' jar in this folder: what the download button gives (tools/season/publish-update.sh keeps it) */
-  mod_file: 'auyamaland-1.1.0.jar',
+  mod_file: 'auyamaland-1.1.1.jar',
 
   /* what players type in Minecraft's multiplayer list; shown in the install guide */
   server_address: '',

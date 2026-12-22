@@ -344,7 +344,7 @@
         e.levels.map(l => '<span style="color:var(--tier-' + l.source + ')">' + (U.ROMAN[l.level - 1] || l.level) + ' · ' + TIERN[l.source] + '</span>').join('') + '</div></div>').join('')); };
     cats.forEach((c, i) => { const b = h('button', 'btn sm', esc(c.name)); b.type = 'button'; b.onclick = () => { nav.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); show(c); }; nav.appendChild(b); if (!i) b.click(); }); }
 
-  function renderPlay(box) { const s = S.status || {}, jar = C.mod_file || 'auyamaland-' + (s.mod_version || '1.1.0') + '.jar',
+  function renderPlay(box) { const s = S.status || {}, jar = C.mod_file || 'auyamaland-' + (s.mod_version || '1.1.1') + '.jar',
     link = C.mod_file ? new URL(C.mod_file, location.href).href : s.download;
     box.innerHTML = '<div><h2>Para jugar</h2><p class="muted" style="margin-top:6px">Minecraft 1.16.5 con Fabric y un solo archivo.</p></div>' +
       (C.mod_updating ? '<div class="card updating" role="status"><strong>El mod se está actualizando ahora mismo</strong><p class="muted">La versión anterior está desactualizada y ya no se descarga. Vuelve pronto por la nueva.</p></div>' : '') + '<ol class="steps">' +
