@@ -344,6 +344,10 @@
         e.levels.map(l => '<span style="color:var(--tier-' + l.source + ')">' + (U.ROMAN[l.level - 1] || l.level) + ' · ' + TIERN[l.source] + '</span>').join('') + '</div></div>').join('')); };
     cats.forEach((c, i) => { const b = h('button', 'btn sm', esc(c.name)); b.type = 'button'; b.onclick = () => { nav.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); show(c); }; nav.appendChild(b); if (!i) b.click(); }); }
 
+  /* the version the download gives: read off the jar's own name, so publishing a new one changes it by itself */
+  function modVersion() { const m = /\d+\.\d+\.\d+/.exec(C.mod_file || ''); return m ? m[0] : (S.status || {}).mod_version || ''; }
+  function renderVersion() { const v = modVersion(), p = $('#dl-ver'); p.hidden = !v || !!C.mod_updating; p.innerHTML = 'Versión <b>' + esc(v) + '</b> para Minecraft 1.16.5'; }
+
   function renderPlay(box) { const s = S.status || {}, jar = C.mod_file || 'auyamaland-' + (s.mod_version || '1.1.1') + '.jar',
     link = C.mod_file ? new URL(C.mod_file, location.href).href : s.download;
     box.innerHTML = '<div><h2>Para jugar</h2><p class="muted" style="margin-top:6px">Minecraft 1.16.5 con Fabric y un solo archivo.</p></div>' +
@@ -354,7 +358,8 @@
       '<li><strong>Crea tu contraseña</strong> la primera vez que entres. Con ella entras también aquí.</li>' +
       '<li><strong>Si el juego dice que tu versión es vieja</strong>, descarga este archivo. A partir de esta versión el mod se actualiza solo desde el menú.</li></ol>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (C.mod_updating ? '<button class="btn primary" disabled>Descarga en pausa</button>' : link ? '<a class="btn primary" href="' + esc(link) + '" target="_blank" rel="noopener">Descargar ' + esc(jar) + '</a>' : '<button class="btn primary" disabled>El enlace todavía no está</button>') +
-      '<a class="btn discord" href="' + esc(s.discord || 'unirse.html') + '" target="_blank" rel="noopener">Discord</a></div>'; }
+      '<a class="btn discord" href="' + esc(s.discord || 'unirse.html') + '" target="_blank" rel="noopener">Discord</a></div>' +
+      (link && !C.mod_updating && modVersion() ? '<p class="dl-ver">Versión <b>' + esc(modVersion()) + '</b> para Minecraft 1.16.5</p>' : ''); }
 
   /* ---------- new posts on the wall since this browser last opened it ---------- */
   const SEEN = 'auy-wall-seen';
@@ -382,7 +387,7 @@
 
   /* ---------- start ---------- */
   if (C.mod_updating) { const u = h('p', 'upd', 'El mod se está actualizando ahora mismo. Pronto habrá una versión nueva para descargar.'); u.setAttribute('role', 'status'); document.querySelector('.hero-in').prepend(u); }
-  renderAv(); renderSombra(); renderFoot(); renderClock(); sky.setNight(1);
+  renderAv(); renderSombra(); renderFoot(); renderVersion(); renderClock(); sky.setNight(1);
   await Promise.all([loadStatus(), loadBoard(), loadMap(), loadBooks(), loadMech(), loadSettings(), U.langReady]);
   await loadPrivate();
   if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'USER_UPDATED') loadPrivate(); });

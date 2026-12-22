@@ -274,6 +274,9 @@ label.field { display: grid; gap: 6px; font-size: .8125rem; font-weight: 500; co
 .chip time { color: var(--gold); font-variant-numeric: tabular-nums; font-weight: 600; }
 .ctas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .ctas .btn { min-height: 48px; padding: 0 22px; font-size: .9375rem; }
+.dl-ver { flex-basis: 100%; margin: 0; font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ctas .dl-ver { text-align: center; }
+.dl-ver b { color: var(--gold); font-weight: 600; }
 /* states: the word, its light and the dot take the state's colour */
 .hero[data-state="closed"] { --state-c: var(--blood); }
 .hero[data-state="open"] { --state-c: var(--ok); }
