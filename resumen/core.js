@@ -14,12 +14,12 @@ window.RES = (function () {
     { id: 'peleas', nav: 'Peleas', title: 'Las peleas', sub: 'Recreadas donde ocurrieron.' },
     { id: 'rivalidades', nav: 'Rivalidades', title: 'Quién mató a quién', sub: '113 muertes entre jugadores en tres noches.' },
     { id: 'jugadores', nav: 'Jugadores', title: 'Los jugadores', sub: 'La ficha de cada uno, para compararla o llevártela.' },
-    { id: 'curiosidades', nav: 'Curiosidades', title: 'Curiosidades', sub: 'Números que nadie pidió.' },
-    { id: 'antes', nav: 'Antes y después', title: 'El mundo, antes y después', sub: 'Lo que tres noches le hicieron al mapa.' },
+    { id: 'curiosidades', nav: 'Datos', title: 'Curiosidades', sub: 'Números que nadie pidió.' },
+    { id: 'antes', nav: 'Antes', title: 'El mundo, antes y después', sub: 'Lo que tres noches le hicieron al mapa.' },
     { id: 'trivia', nav: 'Trivia', title: '¿Estuviste ahí?', sub: 'Tres juegos con los datos de la temporada.' }
   ];
   /* parts not ready yet are left out of the page (add ?todo to the address to see them) */
-  const LISTAS = ['cronica', 'premios', 'repeticion', 'calor', 'bases', 'rivalidades', 'jugadores', 'curiosidades', 'antes', 'trivia'];
+  const LISTAS = ['cronica', 'premios', 'videos', 'repeticion', 'calor', 'bases', 'rivalidades', 'jugadores', 'curiosidades', 'antes', 'trivia'];
   if (!/[?&]todo/.test(location.search)) PARTS.splice(0, PARTS.length, ...PARTS.filter(p => LISTAS.includes(p.id)));
   const parts = {}, waiting = {}, cache = {};
   const V = '1';
