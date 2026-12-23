@@ -1,0 +1,1136 @@
+[
+ {
+  "id": "r67",
+  "name": "La base de R67",
+  "kind": "base",
+  "owners": [
+   "Erg0i",
+   "ErSebaz",
+   "ELCHICHERO",
+   "prepuman666"
+  ],
+  "faction": "R67",
+  "x": -515,
+  "y": 39,
+  "z": 306,
+  "size": [
+   68,
+   70,
+   70
+  ],
+  "kb": 28,
+  "night": 1,
+  "minutes": {
+   "Erg0i": 140,
+   "ErSebaz": 92,
+   "ELCHICHERO": 86,
+   "cntaodpana": 74,
+   "prepuman666": 50,
+   "JuAndres08": 26,
+   "mojonpei": 18,
+   "Granluk29": 16
+  },
+  "deaths": 21,
+  "placed": {
+   "oak_planks": 350,
+   "cobblestone": 296,
+   "dirt": 133,
+   "torch": 64,
+   "diorite": 27,
+   "obsidian": 25,
+   "andesite": 23,
+   "granite": 13
+  },
+  "placed_total": 938,
+  "broken_total": 3723,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": true,
+  "cam": {
+   "yaw": 45,
+   "pitch": 42,
+   "dist": 138
+  },
+  "note": "Una cueva agrandada a pico, con pasillos hasta la lava. La primera noche, entre 11:23pm y 11:24pm, JuAndres08 mató aquí a Erg0i y a las sombras de prepuman666, ErSebaz y ELCHICHERO."
+ },
+ {
+  "id": "b02",
+  "name": "La casa de B02",
+  "kind": "base",
+  "owners": [
+   "SXB333",
+   "curry414"
+  ],
+  "faction": "B02",
+  "x": 271,
+  "y": 75,
+  "z": -373,
+  "size": [
+   53,
+   16,
+   57
+  ],
+  "kb": 17,
+  "night": 1,
+  "minutes": {
+   "SXB333": 140,
+   "curry414": 30
+  },
+  "deaths": 4,
+  "placed": {
+   "cobblestone": 235,
+   "oak_planks": 172,
+   "spruce_log": 32,
+   "torch": 11,
+   "dirt": 9,
+   "andesite": 8,
+   "chest": 3,
+   "crafting_table": 3
+  },
+  "placed_total": 473,
+  "broken_total": 1237,
+  "chests": 3,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": true,
+  "cam": {
+   "yaw": 45,
+   "pitch": 55,
+   "dist": 91
+  },
+  "note": "Una sala forrada de tablones dentro de la montaña. Aquí se ve cortada a la altura del techo."
+ },
+ {
+  "id": "elb-pozo",
+  "name": "El pozo de ELB52",
+  "kind": "base",
+  "owners": [
+   "mojonpei",
+   "JuAndres08",
+   "cntaodpana"
+  ],
+  "faction": "ELB52",
+  "x": -722,
+  "y": 48,
+  "z": -844,
+  "size": [
+   23,
+   78,
+   15
+  ],
+  "kb": 6,
+  "night": 1,
+  "minutes": {
+   "mojonpei": 36,
+   "JuAndres08": 22,
+   "cntaodpana": 14
+  },
+  "deaths": 0,
+  "placed": {
+   "sandstone": 103,
+   "polished_diorite": 92,
+   "ladder": 72,
+   "stone_bricks": 54,
+   "polished_diorite_slab": 18,
+   "torch": 13,
+   "furnace": 9,
+   "polished_diorite_stairs": 8
+  },
+  "placed_total": 397,
+  "broken_total": 716,
+  "chests": 4,
+  "beds": 1,
+  "furnaces": 9,
+  "cut": true,
+  "cam": {
+   "yaw": 18,
+   "pitch": 32,
+   "dist": 95
+  },
+  "note": "72 escaleras de mano, de la arena a un cuarto de diorita pulida en la capa 15, pegado al borde del mundo."
+ },
+ {
+  "id": "elb-sotano",
+  "name": "El sótano de ELB52",
+  "kind": "base",
+  "owners": [
+   "JuAndres08",
+   "cntaodpana",
+   "mojonpei"
+  ],
+  "faction": "ELB52",
+  "x": -824,
+  "y": 53,
+  "z": -553,
+  "size": [
+   27,
+   6,
+   23
+  ],
+  "kb": 3,
+  "night": 1,
+  "minutes": {
+   "JuAndres08": 44,
+   "cntaodpana": 20,
+   "mojonpei": 10
+  },
+  "deaths": 0,
+  "placed": {
+   "chest": 6,
+   "furnace": 6,
+   "torch": 3,
+   "cobblestone": 2,
+   "dirt": 2,
+   "yellow_bed": 2,
+   "crafting_table": 1
+  },
+  "placed_total": 22,
+  "broken_total": 90,
+  "chests": 6,
+  "beds": 1,
+  "furnaces": 6,
+  "cut": true,
+  "cam": {
+   "yaw": 20,
+   "pitch": 60,
+   "dist": 41
+  },
+  "note": "Un cuarto de dos bloques de alto. Cofres a un lado, hornos al otro y una cama."
+ },
+ {
+  "id": "elb-torres",
+  "name": "Los tres puestos de ELB52",
+  "kind": "base",
+  "owners": [
+   "cntaodpana",
+   "JuAndres08",
+   "mojonpei"
+  ],
+  "faction": "ELB52",
+  "x": -509,
+  "y": 68,
+  "z": -254,
+  "size": [
+   56,
+   20,
+   54
+  ],
+  "kb": 19,
+  "night": 2,
+  "minutes": {
+   "cntaodpana": 78,
+   "JuAndres08": 62,
+   "mojonpei": 28,
+   "Erg0i": 4
+  },
+  "deaths": 1,
+  "placed": {
+   "oak_planks": 51,
+   "dirt": 25,
+   "stone": 21,
+   "cracked_stone_bricks": 9,
+   "cobblestone": 6,
+   "gold_ore": 6,
+   "mossy_stone_bricks": 6,
+   "stone_brick_stairs": 4
+  },
+  "placed_total": 148,
+  "broken_total": 123,
+  "chests": 0,
+  "beds": 1,
+  "furnaces": 1,
+  "cut": false,
+  "cam": {
+   "yaw": 60,
+   "pitch": 35,
+   "dist": 92
+  },
+  "note": "La segunda noche, hasta las 8:49pm, cada quien se quedó en el suyo: cntaodpana en la caseta, JuAndres08 en la torre del lago, mojonpei arriba de la ruina."
+ },
+ {
+  "id": "elb-acantilado",
+  "name": "El acantilado de ELB52",
+  "kind": "base",
+  "owners": [
+   "cntaodpana",
+   "JuAndres08",
+   "mojonpei",
+   "SrGuasacaca"
+  ],
+  "faction": "ELB52",
+  "x": -316,
+  "y": 74,
+  "z": -664,
+  "size": [
+   51,
+   37,
+   51
+  ],
+  "kb": 19,
+  "night": 2,
+  "minutes": {
+   "cntaodpana": 84,
+   "JuAndres08": 78,
+   "mojonpei": 22,
+   "SrGuasacaca": 16,
+   "prepuman666": 6
+  },
+  "deaths": 1,
+  "placed": {
+   "cobblestone": 48,
+   "diorite": 11,
+   "spruce_planks": 6,
+   "crafting_table": 3,
+   "chest": 2,
+   "furnace": 1,
+   "stone": 1
+  },
+  "placed_total": 72,
+  "broken_total": 218,
+  "chests": 2,
+  "beds": 0,
+  "furnaces": 1,
+  "cut": false,
+  "cam": {
+   "yaw": 25,
+   "pitch": 28,
+   "dist": 93
+  },
+  "note": "cntaodpana y JuAndres08 pasaron aquí la segunda noche, de 10:53pm a 12:02am. Queda un pilar con tablones en la punta."
+ },
+ {
+  "id": "r67-aldea",
+  "name": "La aldea",
+  "kind": "base",
+  "owners": [
+   "luciendd",
+   "ZekyMC",
+   "edwardlol123",
+   "ELCHICHERO",
+   "Erg0i",
+   "prepuman666"
+  ],
+  "faction": null,
+  "factions": [
+   "R67",
+   "ELPEPE"
+  ],
+  "x": -404,
+  "y": 68,
+  "z": 536,
+  "size": [
+   72,
+   22,
+   72
+  ],
+  "kb": 46,
+  "night": 2,
+  "minutes": {
+   "luciendd": 44,
+   "ZekyMC": 32,
+   "edwardlol123": 30,
+   "ELCHICHERO": 30,
+   "Erg0i": 22,
+   "prepuman666": 20,
+   "ErSebaz": 6
+  },
+  "deaths": 9,
+  "placed": {
+   "oak_planks": 93,
+   "dirt": 14,
+   "cobblestone": 12,
+   "torch": 8,
+   "crafting_table": 6,
+   "ladder": 5,
+   "chest": 4,
+   "redstone_wire": 3
+  },
+  "placed_total": 154,
+  "broken_total": 254,
+  "chests": 4,
+  "beds": 1,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 40,
+   "dist": 120
+  },
+  "note": "La aldea ya estaba. R67 y ELPEPE llegaron juntos a eso de las 10:47pm; a las 10:51pm luciendd y prepuman666 ya se habían matado una vez cada uno."
+ },
+ {
+  "id": "luciendd",
+  "name": "La mazmorra de luciendd",
+  "kind": "base",
+  "owners": [
+   "luciendd"
+  ],
+  "faction": "ELPEPE",
+  "x": -590,
+  "y": 28,
+  "z": 96,
+  "size": [
+   56,
+   29,
+   62
+  ],
+  "kb": 20,
+  "night": 2,
+  "minutes": {
+   "luciendd": 76
+  },
+  "deaths": 2,
+  "placed": {
+   "torch": 154,
+   "cobblestone": 131,
+   "stone_bricks": 40,
+   "dirt": 18,
+   "mossy_stone_bricks": 6,
+   "cracked_stone_bricks": 6,
+   "andesite": 4,
+   "iron_ore": 3
+  },
+  "placed_total": 370,
+  "broken_total": 341,
+  "chests": 1,
+  "beds": 1,
+  "furnaces": 1,
+  "cut": true,
+  "cam": {
+   "yaw": 45,
+   "pitch": 55,
+   "dist": 102
+  },
+  "note": "Una mazmorra que ya estaba, tomada a solas de 12:01am a 1:17am."
+ },
+ {
+  "id": "r67-fondo",
+  "name": "El fondo de R67",
+  "kind": "base",
+  "owners": [
+   "Erg0i",
+   "ELCHICHERO",
+   "ZekyMC"
+  ],
+  "faction": "R67",
+  "x": -639,
+  "y": 7,
+  "z": 714,
+  "size": [
+   29,
+   16,
+   27
+  ],
+  "kb": 3,
+  "night": 3,
+  "minutes": {
+   "Erg0i": 26,
+   "ELCHICHERO": 22,
+   "ZekyMC": 16
+  },
+  "deaths": 2,
+  "placed": {
+   "cobblestone_slab": 52,
+   "torch": 14,
+   "granite": 10,
+   "diorite": 6,
+   "cobblestone": 5,
+   "chest": 2,
+   "oak_wall_sign": 1,
+   "crafting_table": 1
+  },
+  "placed_total": 94,
+  "broken_total": 244,
+  "chests": 2,
+  "beds": 0,
+  "furnaces": 2,
+  "cut": true,
+  "cam": {
+   "yaw": 45,
+   "pitch": 45,
+   "dist": 49
+  },
+  "note": "La base de la última noche, en la capa 5, al lado de un lago con orilla de obsidiana."
+ },
+ {
+  "id": "granluk",
+  "name": "La cueva de Granluk29",
+  "kind": "base",
+  "owners": [
+   "Granluk29",
+   "jirimyyy"
+  ],
+  "faction": "NIGARE",
+  "x": 48,
+  "y": 48,
+  "z": 303,
+  "size": [
+   49,
+   25,
+   43
+  ],
+  "kb": 16,
+  "night": 1,
+  "minutes": {
+   "Granluk29": 60,
+   "jirimyyy": 18,
+   "edwardlol123": 6,
+   "saurio0818": 4
+  },
+  "deaths": 6,
+  "placed": {
+   "torch": 90,
+   "cobblestone": 28,
+   "dirt": 3,
+   "mossy_cobblestone": 2,
+   "crafting_table": 1,
+   "chest": 1
+  },
+  "placed_total": 125,
+  "broken_total": 112,
+  "chests": 1,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": true,
+  "cam": {
+   "yaw": 45,
+   "pitch": 50,
+   "dist": 80
+  },
+  "note": "Granluk29 entró a los quince minutos de abrir el servidor. NIGARE nació cinco minutos después."
+ },
+ {
+  "id": "lago",
+  "name": "La cama del lago",
+  "kind": "base",
+  "owners": [
+   "ErSebaz",
+   "edwardlol123"
+  ],
+  "faction": null,
+  "factions": [
+   "R67",
+   "ELPEPE"
+  ],
+  "x": -424,
+  "y": 66,
+  "z": 608,
+  "size": [
+   35,
+   20,
+   35
+  ],
+  "kb": 9,
+  "night": 2,
+  "minutes": {
+   "ErSebaz": 36,
+   "edwardlol123": 22,
+   "luciendd": 10
+  },
+  "deaths": 0,
+  "placed": {
+   "white_bed": 2,
+   "chest": 2,
+   "torch": 2,
+   "crafting_table": 1,
+   "traverse:fir_sign": 1
+  },
+  "placed_total": 8,
+  "broken_total": 1,
+  "chests": 2,
+  "beds": 1,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": -45,
+   "pitch": 35,
+   "dist": 61
+  },
+  "note": "Una cama, dos cofres y una mesa de trabajo. ErSebaz es de R67 y edwardlol123 de ELPEPE; estuvieron juntos unos 16 minutos."
+ },
+ {
+  "id": "ericchu",
+  "name": "El campamento de Ericchu",
+  "kind": "base",
+  "owners": [
+   "Ericchu"
+  ],
+  "faction": null,
+  "x": 464,
+  "y": 64,
+  "z": -210,
+  "size": [
+   37,
+   12,
+   33
+  ],
+  "kb": 4,
+  "night": 1,
+  "minutes": {
+   "Ericchu": 10
+  },
+  "deaths": 0,
+  "placed": {
+   "oak_slab": 4,
+   "white_bed": 2,
+   "torch": 2,
+   "cobblestone": 2,
+   "sand": 2,
+   "barrel": 1,
+   "crafting_table": 1,
+   "traverse:fir_planks": 1
+  },
+  "placed_total": 16,
+  "broken_total": 13,
+  "chests": 1,
+  "beds": 1,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": 225,
+   "pitch": 32,
+   "dist": 59
+  },
+  "note": "Sin facción: una cama, un barril y una cabeza de zombi sobre dos bloques de arena."
+ },
+ {
+  "id": "spawn",
+  "name": "El spawn",
+  "kind": "lugar",
+  "x": -132,
+  "y": 66,
+  "z": -238,
+  "size": [
+   64,
+   20,
+   64
+  ],
+  "kb": 21,
+  "night": null,
+  "minutes": {
+   "mojonpei": 12,
+   "Erg0i": 4,
+   "ErSebaz": 4,
+   "TH3KYAN": 4,
+   "edwardlol123": 2,
+   "ELCHICHERO": 2,
+   "JuAndres08": 2,
+   "prepuman666": 2,
+   "cntaodpana": 2,
+   "BlackZX20": 2,
+   "saurio0818": 2
+  },
+  "deaths": 0,
+  "placed": {
+   "dirt": 1
+  },
+  "placed_total": 1,
+  "broken_total": 209,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 35,
+   "dist": 107
+  },
+  "note": "El punto de aparición. A dos pasos quedó un lago de lava hecho obsidiana."
+ },
+ {
+  "id": "airdrop1",
+  "name": "El airdrop de la noche 1",
+  "kind": "lugar",
+  "x": 30,
+  "y": 58,
+  "z": -641,
+  "size": [
+   53,
+   35,
+   53
+  ],
+  "kb": 35,
+  "night": 1,
+  "minutes": {
+   "SrGuasacaca": 10,
+   "mojonpei": 2,
+   "luciendd": 2,
+   "BlackZX20": 2,
+   "PolloDumb": 2
+  },
+  "deaths": 0,
+  "placed": {
+   "torch": 2
+  },
+  "placed_total": 2,
+  "broken_total": 0,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 38,
+   "dist": 95
+  },
+  "note": "Cayó a las 9:00pm, en un río."
+ },
+ {
+  "id": "airdrop2",
+  "name": "El airdrop de la noche 2",
+  "kind": "lugar",
+  "x": -750,
+  "y": 88,
+  "z": -822,
+  "size": [
+   53,
+   40,
+   53
+  ],
+  "kb": 30,
+  "night": 2,
+  "minutes": {
+   "JuAndres08": 26,
+   "mojonpei": 18,
+   "cntaodpana": 12,
+   "ErSebaz": 2
+  },
+  "deaths": 4,
+  "placed": {
+   "furnace": 2,
+   "torch": 1,
+   "chest": 1,
+   "crafting_table": 1
+  },
+  "placed_total": 5,
+  "broken_total": 23,
+  "chests": 1,
+  "beds": 0,
+  "furnaces": 2,
+  "cut": false,
+  "cam": {
+   "yaw": 225,
+   "pitch": 40,
+   "dist": 98
+  },
+  "note": "Cayó a las 10:00pm, en la esquina noroeste del mapa."
+ },
+ {
+  "id": "airdrop3",
+  "name": "El airdrop de la noche 3",
+  "kind": "lugar",
+  "x": -497,
+  "y": 64,
+  "z": -207,
+  "size": [
+   53,
+   21,
+   53
+  ],
+  "kb": 25,
+  "night": 3,
+  "minutes": {
+   "Erg0i": 4,
+   "ErSebaz": 4,
+   "ELCHICHERO": 4,
+   "mojonpei": 2,
+   "edwardlol123": 2,
+   "Ericchu": 2,
+   "Granluk29": 2,
+   "SrGuasacaca": 2,
+   "cntaodpana": 2
+  },
+  "deaths": 1,
+  "placed": {
+   "spruce_planks": 5
+  },
+  "placed_total": 5,
+  "broken_total": 0,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 45,
+   "dist": 90
+  },
+  "note": "Cayó a las 9:00pm, a unos 130 bloques de la mesa de la isla."
+ },
+ {
+  "id": "sellada",
+  "name": "La estructura sellada",
+  "kind": "lugar",
+  "x": -209,
+  "y": 72,
+  "z": -396,
+  "size": [
+   56,
+   35,
+   60
+  ],
+  "kb": 28,
+  "night": 2,
+  "minutes": {
+   "JuAndres08": 16,
+   "cntaodpana": 14,
+   "Erg0i": 12,
+   "mojonpei": 12,
+   "ELCHICHERO": 10,
+   "prepuman666": 4,
+   "SrGuasacaca": 4,
+   "BlackZX20": 4,
+   "PolloDumb": 4,
+   "ErSebaz": 2,
+   "edwardlol123": 2,
+   "luciendd": 2,
+   "ZekyMC": 2,
+   "curry414": 2
+  },
+  "deaths": 7,
+  "placed": {
+   "dirt": 14,
+   "spruce_planks": 11,
+   "cobblestone": 10,
+   "oak_planks": 6,
+   "torch": 3,
+   "stone_bricks": 3,
+   "crafting_table": 2,
+   "stone_brick_stairs": 1
+  },
+  "placed_total": 51,
+  "broken_total": 227,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 30,
+   "dist": 103
+  },
+  "note": "JuAndres08 y cntaodpana la abrieron la segunda noche, a las 10:45pm."
+ },
+ {
+  "id": "esqueletos",
+  "name": "La mazmorra de los esqueletos",
+  "kind": "lugar",
+  "x": -573,
+  "y": 38,
+  "z": -583,
+  "size": [
+   64,
+   33,
+   71
+  ],
+  "kb": 37,
+  "night": 1,
+  "minutes": {
+   "SrGuasacaca": 64,
+   "mojonpei": 58,
+   "cntaodpana": 32,
+   "JuAndres08": 18,
+   "prepuman666": 2
+  },
+  "deaths": 21,
+  "placed": {
+   "cobblestone": 122,
+   "torch": 96,
+   "cyan_terracotta": 66,
+   "birch_planks": 57,
+   "dirt": 37,
+   "polished_andesite": 31,
+   "mossy_cobblestone": 18,
+   "stone": 15
+  },
+  "placed_total": 471,
+  "broken_total": 903,
+  "chests": 1,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": true,
+  "cam": {
+   "yaw": 45,
+   "pitch": 55,
+   "dist": 116
+  },
+  "note": "SrGuasacaca murió aquí catorce veces la primera noche, una de ellas ahogado."
+ },
+ {
+  "id": "pelea-r67",
+  "name": "La base de R67",
+  "kind": "pelea",
+  "x": -519,
+  "y": 37,
+  "z": 312,
+  "size": [
+   64,
+   48,
+   64
+  ],
+  "kb": 18,
+  "night": 1,
+  "minutes": {
+   "Erg0i": 104,
+   "ELCHICHERO": 78,
+   "ErSebaz": 76,
+   "cntaodpana": 68,
+   "prepuman666": 50,
+   "JuAndres08": 26,
+   "mojonpei": 18,
+   "Granluk29": 16,
+   "SrGuasacaca": 2
+  },
+  "deaths": 21,
+  "placed": {
+   "oak_planks": 350,
+   "cobblestone": 216,
+   "dirt": 123,
+   "torch": 43,
+   "diorite": 26,
+   "obsidian": 25,
+   "andesite": 22,
+   "ladder": 2
+  },
+  "placed_total": 811,
+  "broken_total": 3017,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": true,
+  "cam": {
+   "yaw": 45,
+   "pitch": 42,
+   "dist": 118
+  }
+ },
+ {
+  "id": "pelea-566-375",
+  "name": "La orilla del río",
+  "kind": "pelea",
+  "x": -566,
+  "y": 62,
+  "z": 375,
+  "size": [
+   64,
+   28,
+   64
+  ],
+  "kb": 32,
+  "night": 1,
+  "minutes": {
+   "ErSebaz": 10,
+   "prepuman666": 4,
+   "Erg0i": 2,
+   "ELCHICHERO": 2,
+   "JuAndres08": 2
+  },
+  "deaths": 4,
+  "placed": {
+   "cobblestone": 10,
+   "light_gray_wool": 1
+  },
+  "placed_total": 11,
+  "broken_total": 55,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 0,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 38,
+   "dist": 109
+  }
+ },
+ {
+  "id": "pelea-756-825",
+  "name": "El airdrop de la noche 2",
+  "kind": "pelea",
+  "x": -756,
+  "y": 88,
+  "z": -825,
+  "size": [
+   64,
+   40,
+   58
+  ],
+  "kb": 37,
+  "night": 2,
+  "minutes": {
+   "JuAndres08": 28,
+   "mojonpei": 20,
+   "cntaodpana": 14,
+   "ErSebaz": 2,
+   "SrGuasacaca": 2
+  },
+  "deaths": 4,
+  "placed": {
+   "cobblestone": 8,
+   "torch": 2,
+   "furnace": 2,
+   "sandstone": 2,
+   "chest": 1,
+   "crafting_table": 1
+  },
+  "placed_total": 16,
+  "broken_total": 48,
+  "chests": 1,
+  "beds": 0,
+  "furnaces": 2,
+  "cut": false,
+  "cam": {
+   "yaw": 225,
+   "pitch": 40,
+   "dist": 109
+  }
+ },
+ {
+  "id": "pelea-isla",
+  "name": "La mesa de la isla",
+  "kind": "pelea",
+  "x": -371,
+  "y": 82,
+  "z": -181,
+  "size": [
+   64,
+   32,
+   64
+  ],
+  "kb": 42,
+  "night": 2,
+  "minutes": {
+   "Erg0i": 42,
+   "ZekyMC": 40,
+   "prepuman666": 38,
+   "SrGuasacaca": 24,
+   "ELCHICHERO": 20,
+   "mojonpei": 8,
+   "JuAndres08": 8,
+   "edwardlol123": 6,
+   "luciendd": 6,
+   "BlackZX20": 6,
+   "Ericchu": 4,
+   "PolloDumb": 4,
+   "ErSebaz": 2
+  },
+  "deaths": 8,
+  "placed": {
+   "cobblestone": 36,
+   "torch": 7,
+   "mossy_stone_bricks": 5,
+   "oak_planks": 5,
+   "dirt": 2,
+   "white_bed": 2,
+   "crafting_table": 2,
+   "andesite": 1
+  },
+  "placed_total": 66,
+  "broken_total": 239,
+  "chests": 0,
+  "beds": 1,
+  "furnaces": 1,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 35,
+   "dist": 110
+  }
+ },
+ {
+  "id": "pelea-420-250",
+  "name": "El prado junto a la isla",
+  "kind": "pelea",
+  "x": -420,
+  "y": 66,
+  "z": -250,
+  "size": [
+   64,
+   47,
+   64
+  ],
+  "kb": 34,
+  "night": 3,
+  "minutes": {
+   "ELCHICHERO": 50,
+   "Erg0i": 30,
+   "ZekyMC": 26,
+   "edwardlol123": 18,
+   "prepuman666": 14,
+   "SrGuasacaca": 12,
+   "PolloDumb": 12,
+   "JuAndres08": 8,
+   "Granluk29": 8,
+   "ErSebaz": 4,
+   "mojonpei": 4,
+   "saurio0818": 4
+  },
+  "deaths": 24,
+  "placed": {
+   "dirt": 699,
+   "cobblestone": 29,
+   "oak_planks": 23,
+   "iron_bars": 11,
+   "andesite": 10,
+   "dark_oak_planks": 10,
+   "spruce_planks": 6,
+   "diorite": 5
+  },
+  "placed_total": 811,
+  "broken_total": 913,
+  "chests": 3,
+  "beds": 1,
+  "furnaces": 2,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 38,
+   "dist": 117
+  }
+ },
+ {
+  "id": "pelea-200-0",
+  "name": "La pradera",
+  "kind": "pelea",
+  "x": 200,
+  "y": 70,
+  "z": 0,
+  "size": [
+   70,
+   19,
+   65
+  ],
+  "kb": 28,
+  "night": 3,
+  "minutes": {
+   "ErSebaz": 10,
+   "ZekyMC": 10,
+   "ELCHICHERO": 8,
+   "Erg0i": 6,
+   "prepuman666": 4,
+   "mojonpei": 2,
+   "JuAndres08": 2,
+   "luciendd": 2,
+   "cntaodpana": 2
+  },
+  "deaths": 4,
+  "placed": {
+   "cobblestone": 24,
+   "white_wool": 7,
+   "torch": 3,
+   "furnace": 1,
+   "dirt": 1
+  },
+  "placed_total": 36,
+  "broken_total": 0,
+  "chests": 0,
+  "beds": 0,
+  "furnaces": 1,
+  "cut": false,
+  "cam": {
+   "yaw": 45,
+   "pitch": 42,
+   "dist": 112
+  }
+ }
+]

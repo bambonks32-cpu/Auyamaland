@@ -19,7 +19,7 @@ window.RES = (function () {
     { id: 'trivia', nav: 'Trivia', title: '¿Estuviste ahí?', sub: 'Tres juegos con los datos de la temporada.' }
   ];
   /* parts not ready yet are left out of the page (add ?todo to the address to see them) */
-  const LISTAS = ['cronica', 'premios', 'repeticion', 'calor', 'rivalidades', 'jugadores', 'curiosidades', 'antes', 'trivia'];
+  const LISTAS = ['cronica', 'premios', 'repeticion', 'calor', 'bases', 'rivalidades', 'jugadores', 'curiosidades', 'antes', 'trivia'];
   if (!/[?&]todo/.test(location.search)) PARTS.splice(0, PARTS.length, ...PARTS.filter(p => LISTAS.includes(p.id)));
   const parts = {}, waiting = {}, cache = {};
   const V = '1';
