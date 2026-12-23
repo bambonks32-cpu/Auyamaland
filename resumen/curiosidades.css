@@ -1,0 +1,164 @@
+/* El resumen, part "curiosidades": a mosaic of facts. Two columns on a phone (the small ones side by side), twelve from 760px,
+   each fact as wide as its --s says. Only the ones that hold something (a cave, a sea, a bill, a bag) have a surface. */
+/* the tower's sky and the cave are dark in both looks */
+#curiosidades { --cu-sky: #30506c; --cu-space: #0c0f18; --cu-ink: #f1eae0; --cu-soil: #31231c; --cu-tip: #fdba2f; --cu-sea: #134e6a; }
+[data-theme="light"] #curiosidades { --cu-sea: #5f9abc; }
+
+.cu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 48px 20px; align-items: start; }
+.cu-t { scroll-margin-top: 84px; grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; transition: opacity var(--t) var(--ease-out); }
+.cu-t.is-half { grid-column: span 1; }
+.cu-grid.is-dim .cu-t:not(.is-up) { opacity: .22; }
+
+.cu-stage { position: relative; min-width: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cu-cv { display: block; width: 100%; }
+.cu-stage > button:not(.btn) { width: 100%; }
+.cu-t button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cu-stage button { touch-action: pan-y; -webkit-touch-callout: none; }
+.cu-stage :focus-visible, .cu-say:focus-visible, .cu-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: var(--r-xs); }
+
+.cu-scrub { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.cu-scrub:focus-visible ~ .cu-cv { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: var(--r-xs); }
+
+.cu-cap { margin: 10px 0 0; min-height: 1.45em; font-size: .8125rem; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.cu-cap b:not(.res-name) { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* the ones whose answer takes two lines on a phone keep the room for it */
+.cu-cap.is-two { min-height: 2.9em; }
+.cu-t.is-half .cu-cap { min-height: 2.9em; }
+
+/* the number, its sentence, and the mark that says there is more */
+.cu-t .cu-say { position: relative; display: grid; gap: 8px; width: 100%; padding: 4px 28px 8px 0; min-height: 44px; text-align: left; }
+.cu-n { font: 400 24px/1.1 var(--font-display); -webkit-font-smoothing: none; color: var(--gold); text-shadow: 2px 2px 0 var(--mc-shadow); font-variant-numeric: tabular-nums; }
+.cu-p { font-size: .9375rem; line-height: 1.5; color: var(--text); text-wrap: pretty; max-width: 58ch; }
+.cu-pm { position: absolute; right: 4px; top: 10px; width: 14px; height: 14px; color: var(--faint); background: linear-gradient(currentColor, currentColor) 50% / 14px 2px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2px 14px no-repeat; transition: color var(--t-fast) var(--ease-out); }
+.cu-say[aria-expanded="true"] .cu-pm { background: linear-gradient(currentColor, currentColor) 50% / 14px 2px no-repeat; }
+.cu-say:hover .cu-pm { color: var(--gold); }
+.cu-more p { margin: 0; font-size: .875rem; line-height: 1.55; color: var(--muted); text-wrap: pretty; max-width: 62ch; }
+.cu-people { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 8px; }
+.cu-t.is-half .cu-say { padding-right: 24px; }
+.is-half .cu-p { font-size: .875rem; }
+
+/* the ones with a surface of their own */
+.cu-camino .cu-cv, .cu-agachados .cu-cv, .cu-torre .cu-cv, .cu-mama .cu-cv, .cu-antorchas .cu-cv, .cu-pesca .cu-cv { border-radius: var(--r); }
+.cu-agachados .cu-stage, .cu-camino .cu-stage { border-radius: var(--r); }
+.cu-camino .cu-stage { cursor: ew-resize; }
+.cu-camino .cu-cv { border-radius: 0; }
+.cu-ciudad .cu-stage, .cu-zombis .cu-stage, .cu-lunas .cu-stage, .cu-voz .cu-stage { cursor: pointer; }
+.cu-pila .cu-stage { cursor: pointer; }
+.cu-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 12px; }
+.cu-t .cu-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px 0 6px; border-radius: var(--r-xs); font-size: .8125rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cu-chip canvas { width: 16px; height: 16px; image-rendering: pixelated; }
+.cu-chip:hover { color: var(--text); }
+.cu-chip[aria-pressed="true"] { color: var(--text); background: var(--panel-2); }
+@media (pointer: coarse) { .cu-t .cu-chip { min-height: 44px; } }
+
+.cu-hold, .cu-jump, .cu-mama button, .cu-cave, .cu-sea, .cu-hearts, .cu-hs { display: block; }
+.cu-agachados .cu-stage { background: var(--bg-2); overflow: hidden; }
+
+/* the wall */
+.cu-wall { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: var(--r-xs); overflow: hidden; background: var(--bg-2); box-shadow: var(--inset); }
+.cu-t .cu-rock { aspect-ratio: 1; background: var(--crack, none) 0 0 / 100% 100%, url(../textures/minecraft/block/stone.png) 0 0 / 100% 100%; image-rendering: pixelated; }
+.cu-t .cu-rock:active { filter: brightness(.88); }
+.cu-t .cu-rock.is-gone { background: none; box-shadow: var(--inset); cursor: default; }
+.cu-t .cu-rock.is-gem { background: url(../textures/minecraft/block/diamond_ore.png) 0 0 / 100% 100%; animation: cu-gem 420ms var(--ease-spring); position: relative; z-index: 1; }
+.cu-rock:focus-visible { outline-offset: -3px !important; }
+@keyframes cu-gem { from { scale: .8; filter: brightness(2); } }
+
+/* the words */
+.cu-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; padding: 8px 0 4px; }
+.cu-t .cu-word { font: 400 16px/1.05 var(--font-display); -webkit-font-smoothing: none; color: var(--text); min-height: 32px; }
+.cu-word:hover, .cu-word.on { color: var(--gold); }
+@media (pointer: coarse) { .cu-t .cu-word { min-height: 44px; min-width: 32px; } }
+
+/* things to tap */
+.cu-bell, .cu-door, .cu-pick, .cu-pump, .cu-xp { display: grid !important; justify-items: center; align-content: center; height: 168px; }
+.cu-bell img { width: 96px; height: 96px; image-rendering: pixelated; transform-origin: 50% 8%; }
+.cu-bell.go img { animation: cu-swing 1.4s var(--ease-out); }
+@keyframes cu-swing { 0% { rotate: 0deg; } 12% { rotate: 22deg; } 32% { rotate: -17deg; } 52% { rotate: 11deg; } 72% { rotate: -6deg; } 88% { rotate: 2deg; } 100% { rotate: 0deg; } }
+.cu-door img { width: 64px; height: 64px; image-rendering: pixelated; display: block; }
+.cu-door.go { animation: cu-knock 260ms linear; }
+@keyframes cu-knock { 25% { translate: 3px 0; } 50% { translate: -3px 0; } 75% { translate: 2px 0; } }
+.cu-pick { gap: 10px; }
+.cu-pick img { width: 96px; height: 96px; image-rendering: pixelated; transform-origin: 20% 90%; }
+.cu-pick.go img { animation: cu-dig 180ms var(--ease-out); }
+.cu-pick.off img { animation: cu-snap 420ms var(--ease-out) forwards; }
+@keyframes cu-dig { 40% { rotate: 24deg; } }
+@keyframes cu-snap { 30% { scale: 1.08; filter: brightness(1.6); opacity: 1; } 100% { scale: .7; opacity: 0; translate: 0 24px; } }
+.cu-pick i { width: 96px; height: 6px; background: #030303; display: block; }
+.cu-pick u { display: block; height: 3px; text-decoration: none; }
+.cu-pump canvas.ic { transition: filter var(--t) var(--ease-out); }
+.cu-pump.is-lit canvas.ic { filter: drop-shadow(0 0 18px var(--pumpkin)); }
+.cu-xp { gap: 6px; }
+.cu-xp b { font: 400 48px/1 var(--font-display); -webkit-font-smoothing: none; color: var(--xp); text-shadow: 4px 4px 0 var(--mc-shadow); font-variant-numeric: tabular-nums; }
+.cu-xp i { width: 100%; max-width: 220px; height: 10px; background: var(--panel-2); box-shadow: var(--inset); display: block; }
+.cu-xp u { display: block; height: 100%; background: var(--xp); width: 0; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 10%, transparent 0); }
+.cu-niveles .cu-n { display: none; }
+
+/* the chest and the bag */
+.cu-chest { display: grid !important; place-items: center; height: 236px; }
+.cu-chest[hidden], .cu-inv[hidden] { display: none !important; }
+.cu-big { display: grid; place-items: center; width: 144px; height: 144px; }
+.cu-chest .cu-big { width: 176px; height: 176px; }
+.cu-chest canvas { transition: translate var(--t) var(--ease-spring); }
+.cu-chest:hover canvas { translate: 0 -4px; }
+.cu-inv { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 10px; border-radius: var(--r); background: var(--panel); box-shadow: 0 0 0 1px var(--glass-edge); animation: cu-open var(--t) var(--ease-out); }
+.cu-inv .slot:nth-child(n + 37) { display: none; }
+@keyframes cu-open { from { opacity: 0; scale: .98; } }
+.cu-bag { display: grid; gap: 8px; padding: 10px; border-radius: var(--r); background: var(--panel); box-shadow: 0 0 0 1px var(--glass-edge); }
+.cu-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
+.cu-bag .slot.is-dia { border-color: var(--gold); }
+
+.cu-next { position: relative; margin-top: 12px; }
+.cu-t .btn.cu-next { padding: 0 14px; border: 1px solid var(--glass-edge); background: var(--glass); font: 600 .8125rem/1 var(--font-body); }
+@media (pointer: coarse) { .cu-t .btn.cu-next { min-height: 44px; } }
+
+.cu-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; font-size: .75rem; color: var(--muted); }
+.cu-key i { width: 10px; height: 10px; }
+.cu-key i + i, .cu-key .k-dim { margin-left: 10px; }
+.k-gold { background: var(--gold); } .k-dim { background: var(--muted); opacity: .62; }
+
+/* the lift's lever */
+.cu-lift { margin-top: 6px; }
+.cu-scrub.is-real { position: static; opacity: 1; pointer-events: auto; height: 44px; display: block; accent-color: var(--gold); background: none; touch-action: pan-y; cursor: ew-resize; }
+
+/* how long a life lasted */
+.cu-bars { display: grid; gap: 2px; }
+.cu-t .cu-bar1 { display: grid; grid-template-columns: 104px minmax(0, 1fr) 28px; gap: 10px; align-items: center; min-height: 44px; text-align: left; font-size: .8125rem; color: var(--muted); }
+.cu-bar1 i { display: block; height: 14px; }
+.cu-bar1 u { display: block; height: 100%; background: var(--blood); border-radius: 0 var(--r-xs) var(--r-xs) 0; transform-origin: 0 50%; text-decoration: none; opacity: .75; }
+.cu-bars.go u { animation: cu-grow var(--t-slow) var(--ease-out) backwards; }
+@keyframes cu-grow { from { transform: scaleX(0); } }
+.cu-bar1 b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+.cu-bar1:hover, .cu-bar1.on { color: var(--text); }
+.cu-bar1:hover u, .cu-bar1.on u { opacity: 1; }
+
+/* the bill */
+.cu-bill { padding: 14px 14px 22px; background: var(--panel); --z: 8px; -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / calc(2 * var(--z)) 100%; mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / calc(2 * var(--z)) 100%; min-height: 380px; }
+.cu-t .cu-dish { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; text-align: left; font-size: .875rem; color: var(--text); }
+.cu-ic { width: 16px; height: 16px; flex: none; display: grid; place-items: center; }
+.cu-dish i { flex: 1; border-bottom: 2px dotted var(--edge); min-width: 12px; translate: 0 4px; }
+.cu-dish b { font: 400 16px/1 var(--font-display); -webkit-font-smoothing: none; font-variant-numeric: tabular-nums; }
+button.cu-dish:hover .nm, .cu-dish.on .nm { color: var(--gold); }
+.cu-t .is-rest { color: var(--muted); }
+.cu-t .is-total { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--edge); font-weight: 600; }
+.cu-t .is-total b { font-size: 24px; color: var(--gold); }
+@media (pointer: coarse) { .cu-t button.cu-dish { min-height: 44px; } }
+
+.cu-src { margin: 56px 0 0; font-size: .8125rem; line-height: 1.55; color: var(--faint); max-width: 68ch; text-wrap: pretty; }
+.cu-rand { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; pointer-events: none; }
+.cu-rand .btn { pointer-events: auto; background: var(--panel); box-shadow: var(--sh-2); min-height: 44px; }
+.cu-count { font-size: .8125rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cu-count:not(:empty) { padding: 6px 10px; border-radius: var(--r-pill); background: var(--panel); box-shadow: var(--sh-2); }
+
+@media (min-width: 760px) {
+  .cu-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 64px 40px; }
+  .cu-t, .cu-t.is-half { grid-column: span var(--s); grid-row: span var(--r, 1); }
+  .cu-n { font-size: 32px; text-shadow: 3px 3px 0 var(--mc-shadow); }
+  .cu-cap.is-two, .cu-t.is-half .cu-cap { min-height: 1.45em; }
+  .is-half .cu-n { font-size: 24px; }
+  .cu-inv { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .cu-inv .slot:nth-child(n + 37) { display: grid; }
+  .cu-row { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .cu-t, .cu-t * { animation: none !important; transition: none !important; } }
+.cu-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
