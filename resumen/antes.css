@@ -1,0 +1,96 @@
+/* Antes y después (antes.js). One column on a phone: the places in a row you slide, the picture edge to edge, its facts, the map.
+   From 940px the facts stand beside the picture and the places are two rows of six. */
+#antes { --an-put: var(--tier-table); --an-took: var(--blood); }
+#antes .an { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+#antes h3 { margin: 0; text-wrap: balance; }
+
+/* the places */
+#antes .an-rail { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; position: relative; margin: 0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l)); padding: 2px var(--gutter-r) 2px var(--gutter-l); }
+#antes .an-rail::-webkit-scrollbar { display: none; }
+#antes .an-th { flex: none; width: 176px; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 10px 4px 4px; border: 0; border-radius: var(--r-sm); background: none; color: var(--muted); text-align: left; cursor: pointer; transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out); }
+#antes .an-pic { flex: none; width: 66px; height: 44px; border-radius: var(--r-xs); background: var(--panel-2) url("../data/season3/antes/tiras.webp?v=1") 0 0 / 1200% 100% no-repeat; opacity: .8; transition: opacity var(--t-fast) var(--ease-out); }
+#antes .an-nm { font: 500 .8125rem/1.3 var(--font-body); min-width: 0; overflow-wrap: anywhere; }
+#antes .an-th[aria-pressed="true"] { background: var(--glass); color: var(--gold); }
+#antes .an-th[aria-pressed="true"] .an-pic { opacity: 1; }
+#antes .an-th:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+@media (hover: hover) { #antes .an-th:hover { background: var(--glass); color: var(--text); } #antes .an-th:hover .an-pic { opacity: 1; } #antes .an-th[aria-pressed="true"]:hover { color: var(--gold); } }
+
+/* the picture */
+#antes .an-main { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+#antes .an-view { min-width: 0; margin: 0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l)); }
+#antes .an-stage { --p: 50%; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg-2); touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#antes .an-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; pointer-events: none; }
+#antes .an-img:not([src]) { visibility: hidden; }
+#antes .an-before { -webkit-clip-path: inset(0 calc(100% - var(--p)) 0 0); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+#antes .an-stage::after { content: ""; position: absolute; inset: 0; background: var(--bg-2); opacity: 0; pointer-events: none; transition: opacity var(--t) var(--ease-out); }
+#antes .an-stage.is-wait::after { opacity: .7; }
+#antes .an-line { position: absolute; top: 0; bottom: 0; left: var(--p); width: 0; z-index: 2; }
+#antes .an-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: oklch(0.97 0.01 75); box-shadow: 0 0 0 1px oklch(0.1 0.01 40 / .45); }
+#antes .an-grip { position: absolute; top: 50%; left: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; background: var(--panel); color: var(--text); box-shadow: var(--sh-2); cursor: ew-resize; touch-action: pan-y; transition: color var(--t-fast) var(--ease-out), scale var(--t-fast) var(--ease-out); }
+#antes .an-grip svg { width: 22px; height: 22px; pointer-events: none; }
+#antes .an-stage.is-drag .an-grip { color: var(--gold); scale: .94; }
+#antes .an-grip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#antes .an-tag { position: absolute; top: 12px; z-index: 1; padding: 4px 10px; border-radius: var(--r-pill); background: color-mix(in oklab, var(--panel) 90%, transparent); color: var(--text); font: 600 .75rem/1.4 var(--font-body); letter-spacing: .02em; pointer-events: none; transition: opacity var(--t-fast) var(--ease-out); }
+#antes .an-tag.is-a { left: 12px; } #antes .an-tag.is-b { right: 12px; }
+#antes .an-tag.off { opacity: 0; }
+#antes .an-bad { position: absolute; inset: 0; z-index: 3; display: none; border: 0; background: var(--bg-2); color: var(--muted); font: 500 .875rem/1.5 var(--font-body); cursor: pointer; padding: 24px; }
+#antes .an-stage.is-bad .an-bad { display: block; }
+#antes .an-bar { display: flex; align-items: center; gap: 6px; padding: 10px var(--gutter-r) 0 var(--gutter-l); }
+#antes .an-bar .btn { background: none; border-color: transparent; }
+#antes .an-bar .btn:first-child { margin-left: -12px; }
+#antes .an-count { min-width: 4.6em; text-align: center; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#antes .an-hint { margin-left: auto; font-size: .8125rem; color: var(--faint); transition: opacity var(--t) var(--ease-out); }
+#antes .an-hint.off { opacity: 0; }
+
+/* its facts */
+#antes .an-info { display: grid; gap: 16px; align-content: start; min-width: 0; }
+#antes .an-top { display: grid; gap: 6px; }
+#antes .an-top h3, #antes .an-wh h3 { font: 400 24px/1.15 var(--font-display); -webkit-font-smoothing: none; }
+#antes .an-at { margin: 0; font-size: .8125rem; color: var(--gold); }
+#antes .an-text { margin: 0; font-size: .9375rem; line-height: 1.55; text-wrap: pretty; max-width: 62ch; }
+#antes .an-nums, #antes .an-tot { display: grid; gap: 16px; }
+#antes .an-side { display: grid; gap: 8px; min-width: 0; }
+#antes .an-n { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+#antes .an-n b { font: 400 24px/1 var(--font-display); -webkit-font-smoothing: none; font-variant-numeric: tabular-nums; }
+#antes .an-n span { font-size: .8125rem; color: var(--muted); }
+#antes .is-put .an-n b { color: var(--an-put); } #antes .is-took .an-n b { color: var(--an-took); }
+#antes .an-items { display: flex; gap: 10px; flex-wrap: wrap; }
+#antes .an-it { display: grid; justify-items: center; gap: 4px; font-size: .75rem; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
+#antes .an-it .slot { width: 44px; height: 44px; }
+#antes .an-lab { margin: 0 0 2px; font-size: .8125rem; color: var(--muted); }
+#antes .an-wr { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 320px; }
+#antes .an-wr > span { font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#antes .an-wr .res-who { min-width: 0; }
+#antes .an-go { justify-self: start; }
+#antes .an-note { margin: 4px 0 0; font-size: .8125rem; line-height: 1.55; color: var(--faint); max-width: 84ch; text-wrap: pretty; }
+
+/* the whole map */
+#antes .an-world { display: grid; gap: 14px; margin-top: 40px; min-width: 0; }
+#antes .an-wh { display: grid; gap: 8px; }
+#antes .an-wh p { margin: 0; font-size: .9375rem; line-height: 1.55; max-width: 66ch; text-wrap: pretty; }
+#antes .an-kinds { margin-bottom: 0; }
+#antes .an-kinds i { width: 10px; height: 10px; border-radius: 2px; margin-right: 2px; flex: none; }
+#antes .an-kinds i.is-put { background: var(--an-put); } #antes .an-kinds i.is-took { background: var(--an-took); }
+#antes .an-cols { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+#antes .an-map { min-width: 0; }
+#antes .an-map .bm { aspect-ratio: 1; max-height: 82vh; max-height: 82svh; }
+#antes .an-chip { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: grid; gap: 2px; max-width: calc(100% - 76px); padding: 8px 12px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--panel) 92%, transparent); box-shadow: var(--sh-2); pointer-events: none; opacity: 0; translate: 0 6px; transition: opacity var(--t) var(--ease-out), translate var(--t) var(--ease-out); }
+#antes .an-chip.on { opacity: 1; translate: none; }
+#antes .an-chip b { font-size: .875rem; line-height: 1.3; } #antes .an-chip span { font-size: .8125rem; line-height: 1.4; color: var(--muted); }
+
+@media (min-width: 560px) { #antes .an-nums, #antes .an-tot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 700px) { #antes .an-stage { aspect-ratio: 3 / 2; } }
+@media (min-width: 940px) {
+  #antes .an { gap: 24px; }
+  #antes .an-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; margin: 0 -4px; padding: 0; }
+  #antes .an-th { width: auto; }
+  #antes .an-main { grid-template-columns: minmax(0, 1fr) 292px; gap: 32px; }
+  #antes .an-view { margin: 0; }
+  #antes .an-stage { border-radius: var(--r); }
+  #antes .an-bar { padding: 10px 0 0; }
+  #antes .an-cols { grid-template-columns: minmax(0, 1fr) 292px; gap: 32px; align-items: start; }
+  #antes .an-nums, #antes .an-tot { grid-template-columns: minmax(0, 1fr); }
+  #antes .an-items { gap: 8px; }
+}
+@media (pointer: coarse) { #antes .an-grip { width: 48px; height: 48px; margin: -24px 0 0 -24px; } }
+@media (prefers-reduced-motion: reduce) { #antes .an-grip, #antes .an-chip, #antes .an-stage::after { transition: none; } }
