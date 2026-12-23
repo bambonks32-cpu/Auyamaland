@@ -1,0 +1,95 @@
+/* Las peleas (peleas.js). Phone first: the fights in a rail, the scene, its line of time, the words. From 940px the words stand in two columns. */
+#peleas .pl { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+#peleas .pl-rail { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin: 0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l)); padding: 0 var(--gutter-r) 0 var(--gutter-l); position: relative; }
+#peleas .pl-rail::-webkit-scrollbar { display: none; }
+#peleas .pl-tab { flex: none; scroll-snap-align: center; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 2px 14px; min-height: 56px; padding: 8px 14px; border: 0; border-radius: var(--r-sm); background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out); }
+#peleas .pl-tn { grid-column: 1 / -1; font-size: .875rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+#peleas .pl-tm, #peleas .pl-td { font-size: .75rem; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#peleas .pl-td { display: inline-flex; align-items: center; gap: 5px; }
+#peleas .pl-td .pl-sk { opacity: .6; }
+#peleas .pl-tab[aria-selected="true"] { background: var(--panel); color: var(--text); }
+#peleas .pl-tab[aria-selected="true"] .pl-tn { color: var(--gold); }
+@media (hover: hover) { #peleas .pl-tab:hover { color: var(--text); } }
+#peleas .pl-sk { display: block; }
+
+/* the scene */
+#peleas .pl-stage { position: relative; height: clamp(360px, 108vw, 480px); border-radius: var(--r); overflow: hidden; background: var(--bg-2); border: 1px solid var(--glass-edge); isolation: isolate; }
+#peleas .pl-view { position: absolute; inset: 0; transition: opacity var(--t) var(--ease-out); }
+#peleas .pl-view > * { height: 100%; }
+#peleas .pl-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+#peleas .pl-stage.is-loading :is(.pl-view, .pl-fx) { opacity: .25; }
+#peleas .pl-veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: color-mix(in oklab, var(--bg) 55%, transparent); opacity: 0; transition: opacity var(--t-slow) var(--ease-out); }
+#peleas .pl-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--bg); opacity: 0; }
+#peleas .pl-veil.on { opacity: 1; }
+#peleas .pl-over { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#peleas .pl-now { position: absolute; left: 10px; top: 10px; display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--panel) 90%, transparent); }
+#peleas .pl-now b { font: 400 24px/1 var(--font-display); -webkit-font-smoothing: none; font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 var(--mc-shadow); }
+#peleas .pl-now span { font-size: .8125rem; line-height: 1; color: var(--muted); }
+#peleas .pl-now.jump b { color: var(--gold); }
+#peleas .pl-cap { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--panel) 92%, transparent); box-shadow: var(--sh-2); opacity: 0; translate: 0 6px; transition: opacity var(--t) var(--ease-out), translate var(--t) var(--ease-out); }
+#peleas .pl-cap.on { opacity: 1; translate: none; }
+#peleas .pl-cap p { margin: 0; font-size: .8125rem; line-height: 1.35; color: var(--muted); }
+#peleas .pl-kill { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: .9375rem; line-height: 1.2; }
+#peleas .pl-by { color: var(--muted); }
+#peleas .pl-ic { width: 32px; height: 32px; margin: -4px 0; display: grid; place-items: center; flex: none; image-rendering: pixelated; }
+#peleas .pl-back { position: absolute; right: 10px; top: 10px; z-index: 4; min-height: 44px; background: color-mix(in oklab, var(--panel) 92%, transparent); }
+#peleas .pl-start { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 4; min-height: 52px; padding: 0 24px; max-width: calc(100% - 32px); }
+#peleas .pl-start[hidden], #peleas .pl-back[hidden] { display: none; }
+
+/* the controls */
+#peleas .pl-ctl { display: grid; grid-template-columns: 44px 52px 44px 1fr auto; align-items: center; gap: 4px 6px; }
+#peleas .pl-ctl .btn { min-height: 44px; }
+#peleas .pl-ctl .btn.icon { width: 100%; }
+#peleas .pl-play svg { width: 22px; height: 22px; }
+#peleas .pl-speed { grid-column: 5; min-width: 56px; padding: 0 10px; font-variant-numeric: tabular-nums; }
+#peleas .pl-tim { grid-column: 4; justify-self: end; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#peleas .pl-line { grid-column: 1 / -1; grid-row: 1; position: relative; height: 44px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: var(--r-xs); }
+#peleas .pl-bar, #peleas .pl-fill { position: absolute; left: 0; right: 0; top: 28px; height: 4px; border-radius: 2px; background: var(--edge); }
+#peleas .pl-fill { background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
+#peleas .pl-knob { position: absolute; top: 22px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px var(--bg); }
+#peleas .pl-marks span { position: absolute; top: 6px; translate: -50% 0; line-height: 0; }
+#peleas .pl-marks .pl-sk { opacity: .85; }
+
+/* the words */
+#peleas .pl-info { display: grid; gap: 24px; margin-top: 10px; }
+#peleas .pl-story { display: grid; gap: 10px; align-content: start; }
+#peleas .pl-story h3 { font: 400 24px/1.15 var(--font-display); -webkit-font-smoothing: none; margin: 0; text-shadow: 3px 3px 0 var(--mc-shadow); text-wrap: balance; }
+#peleas .pl-story p { margin: 0; line-height: 1.6; text-wrap: pretty; max-width: 62ch; }
+#peleas .pl-story .pl-meta { font-size: .8125rem; line-height: 1.45; color: var(--muted); font-variant-numeric: tabular-nums; }
+#peleas .pl-ppl { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
+#peleas .pl-list ol { list-style: none; margin: 0; padding: 0; display: grid; }
+#peleas .pl-row { border-top: 1px solid var(--edge-soft); }
+#peleas .pl-row:first-child { border-top: 0; }
+#peleas .pl-go { display: grid; grid-template-columns: 78px minmax(0, 1fr) 32px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: .8125rem; text-align: left; cursor: pointer; }
+#peleas .pl-t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .8125rem; }
+#peleas .pl-row.on .pl-t { color: var(--gold); }
+#peleas .pl-kn, #peleas .pl-vn { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#peleas .pl-kn > span, #peleas .pl-vn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#peleas .pl-mob { color: var(--muted); }
+#peleas .pl-w { display: grid; place-items: center; }
+@media (hover: hover) { #peleas .pl-go:hover .pl-t { color: var(--gold); } }
+#peleas .pl-more { display: none; padding: 0 0 14px; }
+#peleas .pl-row.on .pl-more { display: grid; gap: 8px; }
+#peleas .pl-more p { margin: 0; font-size: .8125rem; line-height: 1.4; color: var(--muted); }
+#peleas .pl-it { display: grid; grid-template-columns: repeat(8, minmax(0, 40px)); gap: 4px; }
+#peleas .pl-note { margin: 0; font-size: .8125rem; line-height: 1.5; color: var(--faint); max-width: 78ch; text-wrap: pretty; }
+
+@media (min-width: 760px) {
+  #peleas .pl-stage { height: min(66vh, 580px); }
+  #peleas .pl-now { left: 16px; top: 16px; }
+  #peleas .pl-now b { font-size: 32px; }
+  #peleas .pl-cap { left: 16px; bottom: 16px; }
+  #peleas .pl-ctl { grid-template-columns: 44px 56px 44px minmax(0, 1fr) auto auto; gap: 8px; }
+  #peleas .pl-line { grid-column: 4; margin: 0 14px; }
+  #peleas .pl-tim { grid-column: 5; min-width: 62px; }
+  #peleas .pl-speed { grid-column: 6; }
+}
+@media (min-width: 940px) {
+  #peleas .pl-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { #peleas :is(.pl-view, .pl-veil, .pl-cap) { transition: none; } }
+/* the nights as dark as the game's, lifted a little so a phone outdoors still shows who is who */
+#peleas .pl-view canvas { transition: filter .7s linear; }
+#peleas .is-night .pl-view canvas { filter: brightness(1.45) saturate(.95); }
+@media (max-width: 759px) { #peleas .pl-back { right: auto; left: 10px; top: 80px; } }
+@media (max-width: 420px) { #peleas .pl-go { grid-template-columns: 70px minmax(0, 1fr) 30px minmax(0, 1fr); gap: 5px; } #peleas .pl-go .pl-t { letter-spacing: -.01em; } }
